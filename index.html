@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERP Solar — PT Logistik Manokwari</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#060a12;--s1:#0b1220;--s2:#0f1929;--s3:#162035;--s4:#1c2940;
+  --bor:#1e3050;--bor2:#2a4070;
+  --g:#00e5b8;--b:#3b82f6;--a:#f59e0b;--r:#ef4444;--p:#8b5cf6;
+  --gt:rgba(0,229,184,.1);--bt:rgba(59,130,246,.1);--at:rgba(245,158,11,.1);--rt:rgba(239,68,68,.1);--pt:rgba(139,92,246,.1);
+  --gc:rgba(0,229,184,.25);--bc:rgba(59,130,246,.25);--ac:rgba(245,158,11,.25);--rc:rgba(239,68,68,.25);--pc:rgba(139,92,246,.25);
+  --t1:#f1f5f9;--t2:#94a3b8;--t3:#475569;--t4:#2d4060;
+  --f:"Familjen Grotesk",system-ui,sans-serif;--m:"JetBrains Mono",monospace;
+  --r6:6px;--r8:8px;--r12:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t1);font-family:var(--f);font-size:13px;height:100vh;overflow:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--s2)}
+::-webkit-scrollbar-thumb{background:var(--bor2);border-radius:2px}
+
+/* LAYOUT */
+.app{display:flex;height:100vh}
+
+/* SIDEBAR */
+.sb{width:210px;background:var(--s1);border-right:1px solid var(--bor);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sb-logo{padding:16px 14px;border-bottom:1px solid var(--bor);display:flex;flex-direction:column;gap:2px}
+.sb-brand{font-family:var(--m);font-size:10px;font-weight:600;color:var(--g);letter-spacing:.14em;text-transform:uppercase}
+.sb-name{font-size:12px;font-weight:600;color:var(--t1)}
+.sb-loc{font-family:var(--m);font-size:9px;color:var(--t3)}
+.sb-grp{font-family:var(--m);font-size:9px;font-weight:600;color:var(--t4);padding:14px 14px 4px;letter-spacing:.1em;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;font-size:12px;color:var(--t2);border-left:2px solid transparent;transition:all .1s;font-weight:500;position:relative}
+.ni:hover{color:var(--t1);background:var(--s2)}
+.ni.on{color:var(--g);background:var(--gt);border-left-color:var(--g);font-weight:600}
+.ic{width:18px;height:18px;border-radius:3px;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;flex-shrink:0;font-style:normal;color:var(--t3);font-family:var(--m);letter-spacing:-.02em}
+.ni.on .ic{background:rgba(0,229,184,.15);color:var(--g)}
+.ic.oa{background:var(--at);color:var(--a)}
+.ic.or{background:var(--rt);color:var(--r)}
+.ic.op{background:var(--pt);color:var(--p)}
+.ic.ob{background:var(--bt);color:var(--b)}
+.bdg{background:var(--r);color:#fff;font-size:8px;border-radius:8px;padding:1px 5px;margin-left:auto;font-family:var(--m);font-weight:700;line-height:1.4}
+.bdg.am{background:var(--a);color:#000}
+.sb-ft{padding:10px 14px;border-top:1px solid var(--bor);margin-top:auto;display:flex;align-items:center;gap:6px}
+.sb-ft-dot{width:5px;height:5px;border-radius:50%;background:var(--g);flex-shrink:0;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.sb-ft-txt{font-family:var(--m);font-size:9px;color:var(--t3)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{background:var(--s1);border-bottom:1px solid var(--bor);height:48px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tb-title{font-size:14px;font-weight:700;color:var(--t1)}
+.tb-r{display:flex;align-items:center;gap:10px}
+.role-sw{display:flex;background:var(--s3);border:1px solid var(--bor);border-radius:5px;overflow:hidden}
+.rbtn{padding:4px 12px;font-size:10px;font-weight:700;cursor:pointer;font-family:var(--m);background:none;border:none;color:var(--t3);transition:all .1s;letter-spacing:.04em}
+.rbtn.on-a{background:var(--bt);color:var(--b)}
+.rbtn.on-p{background:var(--at);color:var(--a)}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.clk{font-family:var(--m);font-size:10px;color:var(--t3)}
+.live{font-size:9px;font-family:var(--m);padding:3px 8px;border-radius:3px;font-weight:700;background:var(--gt);color:var(--g);border:1px solid var(--gc)}
+
+/* CONTENT */
+.body{flex:1;overflow-y:auto;padding:16px;background:var(--bg)}
+.pg{display:none}.pg.on{display:block}
+
+/* STAT CARDS */
+.sg{display:grid;gap:10px;margin-bottom:14px}
+.sg2{grid-template-columns:repeat(2,1fr)}
+.sg3{grid-template-columns:repeat(3,1fr)}
+.sg4{grid-template-columns:repeat(4,1fr)}
+.sg5{grid-template-columns:repeat(5,1fr)}
+.sc{background:var(--s2);border:1px solid var(--bor);border-radius:var(--r8);padding:12px 14px;position:relative;overflow:hidden}
+.sc::before{content:"";position:absolute;top:0;left:0;right:0;height:2px}
+.sc.g::before{background:linear-gradient(90deg,var(--g),transparent)}
+.sc.b::before{background:linear-gradient(90deg,var(--b),transparent)}
+.sc.a::before{background:linear-gradient(90deg,var(--a),transparent)}
+.sc.r::before{background:linear-gradient(90deg,var(--r),transparent)}
+.sc.p::before{background:linear-gradient(90deg,var(--p),transparent)}
+.sc-l{font-family:var(--m);font-size:9px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+.sc-v{font-family:var(--m);font-size:22px;font-weight:700;line-height:1;color:var(--g)}
+.sc-v.b{color:var(--b)}.sc-v.a{color:var(--a)}.sc-v.r{color:var(--r)}.sc-v.p{color:var(--p)}
+.sc-s{font-family:var(--m);font-size:9px;color:var(--t3);margin-top:4px}
+
+/* PANELS */
+.pnl{background:var(--s2);border:1px solid var(--bor);border-radius:var(--r8);margin-bottom:12px}
+.pnl-h{padding:12px 16px;border-bottom:1px solid var(--bor);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.pnl-t{font-size:12px;font-weight:700;color:var(--t1)}
+.pnl-s{font-family:var(--m);font-size:9px;color:var(--t3)}
+.pnl-b{padding:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+/* TABLES */
+.ovx{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{font-family:var(--m);font-size:8.5px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;padding:8px 10px;text-align:left;border-bottom:1px solid var(--bor);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid rgba(30,48,80,.5);color:var(--t2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.015)}
+.td-n{color:var(--t1)!important;font-weight:600}
+.td-m{font-family:var(--m);color:#6ea8d4!important;font-size:11px}
+.td-g{color:var(--g)!important;font-family:var(--m);font-weight:700}
+.td-a{color:var(--a)!important;font-family:var(--m)}
+
+/* BADGES */
+.b-{display:inline-flex;align-items:center;font-family:var(--m);font-size:8px;padding:2px 7px;border-radius:3px;font-weight:700;white-space:nowrap;letter-spacing:.04em;line-height:1.5}
+.b-g{background:var(--gt);color:var(--g);border:1px solid var(--gc)}
+.b-a{background:var(--at);color:var(--a);border:1px solid var(--ac)}
+.b-r{background:var(--rt);color:var(--r);border:1px solid var(--rc)}
+.b-b{background:var(--bt);color:var(--b);border:1px solid var(--bc)}
+.b-p{background:var(--pt);color:var(--p);border:1px solid var(--pc)}
+.b-d{background:var(--s3);color:var(--t2);border:1px solid var(--bor)}
+.b-CURI{background:rgba(239,68,68,.2);color:var(--r);border:1px solid rgba(239,68,68,.5);font-weight:900;animation:flash 1.5s infinite}
+@keyframes flash{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* FORMS */
+.fi,.fs{width:100%;background:var(--s3);border:1px solid var(--bor);border-radius:5px;padding:7px 10px;color:var(--t1);font-family:var(--f);font-size:12px;outline:none;transition:border .1s}
+.fi:focus,.fs:focus{border-color:var(--g)}
+.fi::placeholder{color:var(--t4)}
+.fs option{background:var(--s2);color:var(--t1)}
+.fg{margin-bottom:10px}
+.fl{display:block;font-family:var(--m);font-size:9px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.gr2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.fe{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+/* BUTTONS */
+.btn{padding:7px 14px;border-radius:5px;font-family:var(--f);font-size:11px;font-weight:700;cursor:pointer;border:none;transition:all .1s;letter-spacing:.01em}
+.btn-g{background:var(--g);color:#060a12}.btn-g:hover{filter:brightness(1.1)}
+.btn-s{background:var(--s3);color:var(--t1);border:1px solid var(--bor)}.btn-s:hover{background:var(--s4)}
+.btn-r{background:var(--rt);color:var(--r);border:1px solid var(--rc)}
+.btn-a{background:var(--at);color:var(--a);border:1px solid var(--ac)}
+.btn-b{background:var(--bt);color:var(--b);border:1px solid var(--bc)}
+.btn-sm{padding:4px 9px;font-size:10px}
+.btn-ap{background:var(--gt);color:var(--g);border:1px solid var(--gc);padding:4px 9px;font-size:10px;border-radius:4px;cursor:pointer;font-family:var(--m);font-weight:700}
+.btn-rj{background:var(--rt);color:var(--r);border:1px solid var(--rc);padding:4px 9px;font-size:10px;border-radius:4px;cursor:pointer;font-family:var(--m);font-weight:700;margin-top:3px}
+
+/* INFO BOX */
+.ib{background:var(--s3);border:1px solid var(--bor);border-radius:5px;padding:10px 12px;margin-bottom:10px}
+.ir{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(30,48,80,.5);font-size:11px}
+.ir:last-child{border:none;font-weight:700;color:var(--t1)}
+.ir-l{color:var(--t3)}
+.ir-v{font-family:var(--m);color:var(--g);font-weight:700}
+.ir-v.b{color:var(--b)}.ir-v.a{color:var(--a)}.ir-v.r{color:var(--r)}
+
+/* WARN */
+.wb{display:none;background:var(--rt);border:1px solid var(--rc);border-radius:5px;padding:7px 10px;font-size:10px;color:var(--r);font-family:var(--m);font-weight:700;margin-bottom:8px}
+
+/* MODAL */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;align-items:flex-start;justify-content:center;padding:30px 16px;overflow-y:auto}
+.mo.on{display:flex}
+.mo-box{background:var(--s2);border:1px solid var(--bor);border-radius:var(--r12);padding:20px;width:480px;max-width:95%;margin:auto}
+.mo-t{font-size:13px;font-weight:700;color:var(--t1);margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.mo-x{background:none;border:none;color:var(--t3);font-size:18px;cursor:pointer;padding:0 2px;line-height:1}
+.mo-x:hover{color:var(--t1)}
+
+/* TERRAIN */
+.ts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:4px}
+.ts-o{border:1px solid var(--bor);border-radius:4px;padding:6px 3px;text-align:center;cursor:pointer;font-size:10px;color:var(--t3);font-weight:600;transition:all .1s}
+.ts-o.on{border-color:var(--g);color:var(--g);background:var(--gt)}
+
+/* NOTIF */
+.ntf{background:var(--s2);border-left:3px solid var(--g);border-radius:5px;padding:8px 12px;font-size:11px;color:var(--g);font-family:var(--m);font-weight:600;margin-bottom:10px;display:none;position:fixed;top:56px;right:16px;z-index:500;min-width:200px;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.ntf.on{display:block}
+.ntf.err{border-color:var(--r);color:var(--r)}
+.ntf.wrn{border-color:var(--a);color:var(--a)}
+
+/* ALERT CARD */
+.ac{border-radius:7px;padding:12px 14px;margin-bottom:8px;border-left:3px solid;display:flex;gap:10px;align-items:flex-start}
+.ac.r{background:rgba(239,68,68,.06);border-color:var(--r)}
+.ac.a{background:rgba(245,158,11,.06);border-color:var(--a)}
+.ac.p{background:rgba(139,92,246,.06);border-color:var(--p)}
+.ac.g{background:rgba(0,229,184,.06);border-color:var(--g)}
+.ac-ic{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-style:normal;font-weight:900}
+.ac-ic.r{background:var(--rt);color:var(--r)}
+.ac-ic.a{background:var(--at);color:var(--a)}
+.ac-ic.p{background:var(--pt);color:var(--p)}
+.ac-bd{flex:1;min-width:0}
+.ac-t{font-size:11px;font-weight:700;margin-bottom:2px}
+.ac-t.r{color:var(--r)}.ac-t.a{color:var(--a)}.ac-t.p{color:var(--p)}
+.ac-s{font-size:10px;color:var(--t2);line-height:1.6}
+.ac-tg{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+
+/* ROUTE CARD */
+.rc{background:var(--s3);border:1px solid var(--bor);border-radius:7px;padding:12px;margin-bottom:8px}
+.rc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:10px}
+.rc-n{font-size:12px;font-weight:700;color:var(--t1);flex:1}
+.rc-g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.rc-i{background:var(--s4);border-radius:4px;padding:7px 8px}
+.rc-il{font-family:var(--m);font-size:8px;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:2px;font-weight:700}
+.rc-iv{font-family:var(--m);font-size:12px;color:var(--g);font-weight:700}
+
+/* SCHED CARD */
+.scc{background:var(--s3);border:1px solid var(--bor);border-radius:6px;padding:10px 12px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.scc-ic{width:38px;height:38px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;flex-shrink:0}
+.scc-b{flex:1;min-width:0}
+.scc-n{font-size:12px;font-weight:700;color:var(--t1)}
+.scc-s{font-family:var(--m);font-size:10px;color:var(--t2);margin-top:2px}
+.scc-bdg{font-family:var(--m);font-size:11px;font-weight:700;flex-shrink:0}
+
+/* SETTINGS */
+.sg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scard{background:var(--s2);border:1px solid var(--bor);border-radius:7px;padding:14px;margin-bottom:10px}
+.scard-t{font-family:var(--m);font-size:9px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+
+/* CHIP */
+.chip{background:var(--s3);border:1px solid var(--bor);border-radius:3px;font-family:var(--m);font-size:9px;padding:2px 6px;color:var(--t2);font-weight:700}
+
+/* PROGRESS */
+.prg{background:var(--s4);border-radius:3px;height:4px;overflow:hidden;margin-top:3px}
+.prg-f{height:100%;border-radius:3px;transition:width .3s}
+
+/* MISC */
+.eff-bar{height:6px;border-radius:3px;background:var(--s4);overflow:hidden;margin-top:3px}
+.eff-f{height:100%;border-radius:3px}
+.tag{display:inline-block;font-family:var(--m);font-size:9px;padding:2px 6px;border-radius:3px;font-weight:700;white-space:nowrap}
+.tag-g{background:var(--gt);color:var(--g);border:1px solid var(--gc)}
+.tag-a{background:var(--at);color:var(--a);border:1px solid var(--ac)}
+.tag-r{background:var(--rt);color:var(--r);border:1px solid var(--rc)}
+.tag-b{background:var(--bt);color:var(--b);border:1px solid var(--bc)}
+.tag-p{background:var(--pt);color:var(--p);border:1px solid var(--pc)}
+.fb{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fb select,.fb input{background:var(--s3);border:1px solid var(--bor);border-radius:4px;padding:5px 8px;color:var(--t1);font-size:10px;outline:none;font-family:var(--f)}
+.empty{text-align:center;padding:28px;color:var(--t3);font-family:var(--m);font-size:11px}
+.mn-title{font-family:var(--m);font-size:12px;font-weight:700;color:var(--g);margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em}
+.mn-body{font-size:11px;color:var(--t2);line-height:1.85}
+.mn-body h4{font-family:var(--m);font-size:10px;font-weight:700;color:var(--t1);text-transform:uppercase;letter-spacing:.07em;margin:10px 0 4px}
+.mstep{display:flex;gap:8px;margin-bottom:8px}
+.mstep-n{width:20px;height:20px;border-radius:50%;background:var(--gt);border:1px solid var(--gc);color:var(--g);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--m)}
+.mstep-b{flex:1;font-size:11px;color:var(--t2);line-height:1.65;padding-top:1px}
+.mstep-b strong{color:var(--t1)}
+</style>
+</head>
+<body>
+<div class="ntf" id="ntf"></div>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sb">
+  <div class="sb-logo">
+    <div class="sb-brand">Fleet-BBM</div>
+    <div class="sb-name">PT Logistik Manokwari</div>
+    <div class="sb-loc">Papua Barat, Indonesia</div>
+  </div>
+
+  <div class="sb-grp">Operasional</div>
+  <div class="ni on" onclick="go('db')"><i class="ic">DB</i>Dashboard</div>
+  <div class="ni" onclick="go('req')"><i class="ic ob">RQ</i>Request BBM</div>
+  <div class="ni" onclick="go('apv')"><i class="ic oa">AP</i>Approval<span class="bdg am" id="bdg-p">0</span></div>
+  <div class="ni" onclick="go('his')"><i class="ic">RW</i>Riwayat</div>
+  <div class="ni" onclick="go('lap')"><i class="ic">LP</i>Laporan</div>
+
+  <div class="sb-grp">Analitik</div>
+  <div class="ni" onclick="go('rek')"><i class="ic ob">RK</i>Rekomendasi Isi</div>
+  <div class="ni" onclick="go('eff')"><i class="ic oa">EF</i>Efisiensi BBM</div>
+  <div class="ni" onclick="go('jdw')"><i class="ic op">JD</i>Jadwal Pengisian</div>
+  <div class="ni" onclick="go('anm')"><i class="ic or">AL</i>Deteksi Pencurian<span class="bdg" id="bdg-a">0</span></div>
+
+  <div class="sb-grp">Master</div>
+  <div class="ni" onclick="go('arm')"><i class="ic">AR</i>Armada</div>
+  <div class="ni" onclick="go('rut')"><i class="ic">RT</i>Rute &amp; Lokasi</div>
+  <div class="ni" onclick="go('set')"><i class="ic">ST</i>Pengaturan</div>
+  <div class="ni" onclick="go('man')"><i class="ic op">MN</i>Manual</div>
+
+  <div class="sb-ft">
+    <span class="sb-ft-dot"></span>
+    <span class="sb-ft-txt">v6.1 · Data Lokal</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <span class="tb-title" id="pg-t">Dashboard</span>
+    <div class="tb-r">
+      <div class="role-sw">
+        <button class="rbtn on-a" onclick="setRole('admin')" id="rb-a">ADMIN</button>
+        <button class="rbtn" onclick="setRole('pimpinan')" id="rb-p">PIMPINAN</button>
+      </div>
+      <span class="live">LIVE</span>
+      <span class="clk" id="clk">--:--</span>
+    </div>
+  </div>
+
+  <div class="body">
+
+<!-- ==================== DASHBOARD ==================== -->
+<div class="pg on" id="pg-db">
+  <div class="sg sg4">
+    <div class="sc g"><div class="sc-l">BBM Bulan Ini</div><div class="sc-v" id="d-L">0 L</div><div class="sc-s" id="d-trx">0 transaksi</div></div>
+    <div class="sc b"><div class="sc-l">Total Biaya</div><div class="sc-v b" id="d-B">Rp 0</div><div class="sc-s">estimasi bulan ini</div></div>
+    <div class="sc a"><div class="sc-l">Pending Approval</div><div class="sc-v a" id="d-P">0</div><div class="sc-s">menunggu persetujuan</div></div>
+    <div class="sc r"><div class="sc-l">Alert Pencurian</div><div class="sc-v r" id="d-A">0</div><div class="sc-s">potensi anomali aktif</div></div>
+  </div>
+  <div class="sg sg3">
+    <div class="sc r"><div class="sc-l">Kendaraan Boros</div><div class="sc-v r" id="d-boros">0</div><div class="sc-s">di atas standar L/km</div></div>
+    <div class="sc p"><div class="sc-l">Perlu Isi Segera</div><div class="sc-v p" id="d-jdw">0</div><div class="sc-s">kendaraan dalam 2 hari</div></div>
+    <div class="sc g"><div class="sc-l">Armada Aktif</div><div class="sc-v" id="d-aktif">16</div><div class="sc-s">dari 18 unit terdaftar</div></div>
+  </div>
+  <div class="two">
+    <div class="pnl"><div class="pnl-h"><div class="pnl-t">Konsumsi per Kendaraan</div></div><div class="pnl-b"><div style="height:190px"><canvas id="cBar"></canvas></div></div></div>
+    <div class="pnl"><div class="pnl-h"><div class="pnl-t">Tren 14 Hari</div></div><div class="pnl-b"><div style="height:190px"><canvas id="cLine"></canvas></div></div></div>
+  </div>
+  <div class="pnl"><div class="pnl-h"><div class="pnl-t">Transaksi Terakhir</div><span class="pnl-s" id="d-sync">Mode Lokal</span></div>
+    <div class="ovx"><table><thead><tr><th>Waktu</th><th>Driver</th><th>Plat</th><th>SPBU</th><th>Liter</th><th>Biaya</th><th>Rute</th><th>Anomali</th></tr></thead><tbody id="d-rec"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ==================== REQUEST ==================== -->
+<div class="pg" id="pg-req">
+  <div class="two">
+    <div class="pnl"><div class="pnl-h"><div class="pnl-t">Form Request BBM</div><span class="chip" id="rq-role">ADMIN</span></div><div class="pnl-b">
+      <div class="gr2">
+        <div class="fg"><label class="fl">Tanggal</label><input type="date" class="fi" id="rq-tgl"></div>
+        <div class="fg"><label class="fl">Jam</label><input type="time" class="fi" id="rq-jam"></div>
+      </div>
+      <div class="fg"><label class="fl">Driver</label><select class="fs" id="rq-drv" onchange="onDrv()"><option value="">-- Pilih Driver --</option></select></div>
+      <div class="fg"><label class="fl">Kendaraan</label><select class="fs" id="rq-ken" onchange="onKen()"><option value="">-- Pilih Kendaraan --</option></select></div>
+      <div class="fg"><label class="fl">SPBU</label><select class="fs" id="rq-spbu"><option value="">-- Pilih SPBU --</option></select></div>
+      <div class="gr2">
+        <div class="fg"><label class="fl">Jenis BBM</label><select class="fs" id="rq-bbm" onchange="calcB()"><option>Solar</option><option>Dexlite</option><option>Pertalite</option><option>Pertamax</option></select></div>
+        <div class="fg"><label class="fl">Volume (Liter)</label><input type="number" class="fi" id="rq-L" placeholder="0" oninput="calcB()"></div>
+      </div>
+      <div class="gr2">
+        <div class="fg"><label class="fl">Odometer (km) *Wajib</label><input type="number" class="fi" id="rq-km" placeholder="contoh: 48500"></div>
+        <div class="fg"><label class="fl">Rute Tujuan</label><select class="fs" id="rq-rut" onchange="calcB()"><option value="">-- Pilih Rute --</option></select></div>
+      </div>
+      <div class="fg"><label class="fl">Catatan</label><input type="text" class="fi" id="rq-note" placeholder="Opsional"></div>
+      <div class="ib">
+        <div class="ir"><span class="ir-l">Estimasi Biaya</span><span class="ir-v" id="e-b">Rp 0</span></div>
+        <div class="ir"><span class="ir-l">Harga / Liter</span><span class="ir-v" id="e-h">Rp 0</span></div>
+        <div class="ir"><span class="ir-l">Jarak PP (Rute)</span><span class="ir-v" id="e-r">-- km</span></div>
+        <div class="ir"><span class="ir-l">Est. Konsumsi Rute</span><span class="ir-v a" id="e-k">-- L</span></div>
+        <div class="ir"><span class="ir-l">Kapasitas Tangki</span><span class="ir-v b" id="e-t">-- L</span></div>
+        <div class="ir"><span class="ir-l">REKOMENDASI ISI</span><span class="ir-v" id="e-rek">-- L</span></div>
+      </div>
+      <div class="wb" id="rq-wb"></div>
+      <div class="fe">
+        <button class="btn btn-s btn-sm" onclick="clrRq()">Reset</button>
+        <button class="btn btn-g" onclick="subRq()">Kirim Request</button>
+      </div>
+    </div></div>
+    <div>
+      <div class="pnl"><div class="pnl-h"><div class="pnl-t">Request Hari Ini</div></div>
+        <table><thead><tr><th>Jam</th><th>Driver</th><th>L</th><th>Rute</th><th>Status</th></tr></thead><tbody id="rq-td"></tbody></table>
+      </div>
+      <div class="pnl" style="margin-top:10px"><div class="pnl-h"><div class="pnl-t">Rekomendasi Sistem</div></div>
+        <div id="rq-reksys" class="pnl-b" style="font-size:11px;color:var(--t2);line-height:1.7">Pilih kendaraan dan rute untuk melihat rekomendasi volume.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APPROVAL ==================== -->
+<div class="pg" id="pg-apv">
+  <div class="pnl"><div class="pnl-h"><div class="pnl-t">Antrian Approval</div>
+    <div class="fb">
+      <select id="flt-ap" onchange="rApv()"><option value="all">Semua</option><option value="PENDING">Pending</option><option value="APPROVED">Approved</option><option value="REJECTED">Rejected</option></select>
+    </div>
+  </div>
+  <div class="ovx"><table><thead><tr><th>Tgl/Jam</th><th>Driver</th><th>Unit/Plat</th><th>SPBU</th><th>BBM</th><th>Liter</th><th>Biaya</th><th>Rute</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="apv-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ==================== RIWAYAT ==================== -->
+<div class="pg" id="pg-his">
+  <div class="pnl"><div class="pnl-h"><div class="pnl-t">Riwayat Pengisian BBM</div>
+    <div class="fb">
+      <input type="month" id="flt-bln" onchange="rHis()">
+      <select id="flt-drv" onchange="rHis()"><option value="all">Semua Driver</option></select>
+      <select id="flt-ken" onchange="rHis()"><option value="all">Semua Kendaraan</option></select>
+    </div>
+  </div>
+  <div class="ovx"><table><thead><tr><th>Tanggal</th><th>Jam</th><th>Driver</th><th>Plat</th><th>SPBU</th><th>BBM</th><th>Liter</th><th>KM</th><th>Biaya</th><th>Rute</th><th>Anomali</th></tr></thead><tbody id="his-tb"></tbody></table></div>
+  <div style="padding:8px 14px;border-top:1px solid var(--bor);display:flex;justify-content:space-between;font-family:var(--m);font-size:9px;color:var(--t3)">
+    <span id="h-cnt">0 transaksi</span><span>Total: <span style="color:var(--g);font-weight:700" id="h-tot">0 L</span></span>
+  </div>
+  </div>
+</div>
+
+<!-- ==================== LAPORAN ==================== -->
+<div class="pg" id="pg-lap">
+  <div class="sg sg3">
+    <div class="sc g"><div class="sc-l">Total BBM</div><div class="sc-v" id="lp-L">0 L</div><div class="sc-s" id="lp-trx">0 transaksi</div></div>
+    <div class="sc b"><div class="sc-l">Total Biaya</div><div class="sc-v b" id="lp-B">Rp 0</div></div>
+    <div class="sc a"><div class="sc-l">Rata-rata / Unit</div><div class="sc-v a" id="lp-avg">0 L</div></div>
+  </div>
+  <div class="two">
+    <div class="pnl"><div class="pnl-h"><div class="pnl-t">Distribusi per Kendaraan</div></div><div class="pnl-b"><div style="height:230px"><canvas id="cPie"></canvas></div></div></div>
+    <div class="pnl"><div class="pnl-h"><div class="pnl-t">Tren Konsumsi Bulanan</div></div><div class="pnl-b"><div style="height:230px"><canvas id="cTrd"></canvas></div></div></div>
+  </div>
+  <div class="pnl"><div class="pnl-h"><div class="pnl-t">Ranking Konsumsi Driver</div></div>
+    <div class="ovx"><table><thead><tr><th>#</th><th>Driver</th><th>Plat</th><th>Tipe</th><th>Total Liter</th><th>Total Biaya</th><th>Transaksi</th><th>Porsi</th></tr></thead><tbody id="rank-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ==================== REKOMENDASI ==================== -->
+<div class="pg" id="pg-rek">
+  <div class="pnl"><div class="pnl-h"><div class="pnl-t">Rekomendasi Volume Pengisian — Semua Armada × Semua Rute</div><div class="pnl-s">Dihitung dari jarak PP + faktor medan + muatan + buffer 10%. Hijau = cukup tangki, Merah = tangki kurang</div></div>
+    <div class="pnl-b" id="rek-list"></div>
+  </div>
+  <div class="pnl"><div class="pnl-h"><div class="pnl-t">Matriks Optimal Konsumsi (Liter PP)</div></div>
+    <div class="ovx"><table id="rek-mx"></table></div>
+  </div>
+</div>
+
+<!-- ==================== EFISIENSI ==================== -->
+<div class="pg" id="pg-eff">
+  <div class="sg sg3">
+    <div class="sc g"><div class="sc-l">Efisien / Normal</div><div class="sc-v" id="ef-ok">0</div></div>
+    <div class="sc a"><div class="sc-l">Perlu Perhatian</div><div class="sc-v a" id="ef-wn">0</div></div>
+    <div class="sc r"><div class="sc-l">Kendaraan Boros</div><div class="sc-v r" id="ef-br">0</div></div>
+  </div>
+  <div class="pnl"><div class="pnl-h"><div class="pnl-t">Analisis Efisiensi per Kendaraan</div><span class="pnl-s">Trailer 0.35 · Tronton 0.33 · Truck 0.22 L/km (dapat diubah di Pengaturan)</span></div>
+    <div class="ovx"><table><thead><tr><th>ID Unit</th><th>Driver</th><th>Plat</th><th>Tipe</th><th>Standar L/km</th><th>Aktual L/km</th><th>Selisih</th><th>Status</th></tr></thead><tbody id="ef-tb"></tbody></table></div>
+  </div>
+  <div class="pnl"><div class="pnl-h"><div class="pnl-t">Grafik Perbandingan Aktual vs Standar</div></div><div class="pnl-b"><div style="height:260px"><canvas id="cEff"></canvas></div></div></div>
+</div>
+
+<!-- ==================== JADWAL ==================== -->
+<div class="pg" id="pg-jdw">
+  <div class="sg sg3">
+    <div class="sc r"><div class="sc-l">Isi Hari Ini</div><div class="sc-v r" id="jd-now">0</div><div class="sc-s">BBM kritis</div></div>
+    <div class="sc a"><div class="sc-l">Dalam 1-2 Hari</div><div class="sc-v a" id="jd-2d">0</div><div class="sc-s">segera rencanakan</div></div>
+    <div class="sc g"><div class="sc-l">Stok Aman</div><div class="sc-v" id="jd-ok">0</div><div class="sc-s">lebih dari 2 hari</div></div>
+  </div>
+  <div class="two">
+    <div class="pnl"><div class="pnl-h"><div class="pnl-t">Prioritas Segera</div></div><div id="jd-urg" class="pnl-b" style="padding-top:8px"></div></div>
+    <div class="pnl"><div class="pnl-h"><div class="pnl-t">Jadwal Semua Armada</div></div>
+      <div class="ovx"><table><thead><tr><th>ID</th><th>Driver</th><th>Est. Sisa</th><th>L/Hari</th><th>Sisa Hari</th><th>Tgl. Isi Berikutnya</th><th>Status</th></tr></thead><tbody id="jd-tb"></tbody></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ANOMALI ==================== -->
+<div class="pg" id="pg-anm">
+  <div class="sg sg5">
+    <div class="sc r"><div class="sc-l">Total Alert</div><div class="sc-v r" id="an-tot">0</div></div>
+    <div class="sc r"><div class="sc-l">Potensi Pencurian</div><div class="sc-v r" id="an-curi">0</div><div class="sc-s">volume/jam tidak wajar</div></div>
+    <div class="sc a"><div class="sc-l">Konsumsi Tidak Wajar</div><div class="sc-v a" id="an-kon">0</div></div>
+    <div class="sc a"><div class="sc-l">Isi Terlalu Sering</div><div class="sc-v a" id="an-frq">0</div></div>
+    <div class="sc p"><div class="sc-l">Data Tidak Lengkap</div><div class="sc-v p" id="an-dat">0</div></div>
+  </div>
+  <div class="pnl"><div class="pnl-h"><div class="pnl-t">Daftar Alert &amp; Indikasi Pencurian BBM</div>
+    <div class="fb"><select id="an-flt" onchange="rAnm()"><option value="all">Semua</option><option value="PENCURIAN">Potensi Pencurian</option><option value="KONSUMSI">Konsumsi Tidak Wajar</option><option value="FREKUENSI">Isi Terlalu Sering</option><option value="DATA">Data Tidak Lengkap</option></select></div>
+  </div><div id="an-list" class="pnl-b" style="padding-top:8px"></div></div>
+  <div class="two">
+    <div class="pnl"><div class="pnl-h"><div class="pnl-t">Cara Baca Alert</div></div><div class="pnl-b">
+      <div class="ac r"><div class="ac-ic r">!</div><div class="ac-bd"><div class="ac-t r">POTENSI PENCURIAN BBM</div><div class="ac-s">Volume diisi melebihi kapasitas tangki, ATAU pengisian di luar jam operasional. Wajib konfirmasi struk SPBU dan verifikasi driver.</div></div></div>
+      <div class="ac a" style="margin-top:8px"><div class="ac-ic a">~</div><div class="ac-bd"><div class="ac-t a">KONSUMSI TIDAK WAJAR</div><div class="ac-s">Konsumsi aktual L/km melebihi 40% dari standar tipe kendaraan. Investigasi kondisi mesin, muatan, atau kebocoran.</div></div></div>
+    </div></div>
+    <div class="pnl"><div class="pnl-h"><div class="pnl-t">Lanjutan</div></div><div class="pnl-b">
+      <div class="ac a"><div class="ac-ic a">!</div><div class="ac-bd"><div class="ac-t a">ISI TERLALU SERING</div><div class="ac-s">Jeda dua pengisian kendaraan yang sama kurang dari 12 jam. Tidak wajar untuk operasi normal, perlu klarifikasi.</div></div></div>
+      <div class="ac p" style="margin-top:8px"><div class="ac-ic p">?</div><div class="ac-bd"><div class="ac-t p">DATA TIDAK LENGKAP</div><div class="ac-s">Odometer tidak diisi. Wajib ada untuk menghitung efisiensi dan mendeteksi anomali konsumsi.</div></div></div>
+    </div></div>
+  </div>
+</div>
+
+<!-- ==================== ARMADA ==================== -->
+<div class="pg" id="pg-arm">
+  <div class="pnl"><div class="pnl-h"><div class="pnl-t">Data Armada &amp; Driver</div>
+    <div class="fb"><span class="chip" id="arm-chip">18 Unit</span><button class="btn btn-g btn-sm" onclick="openArm(0)">+ Tambah</button></div>
+  </div>
+  <div class="ovx"><table><thead><tr><th>ID Unit</th><th>Driver</th><th>No. Plat</th><th>Jenis Kendaraan</th><th>Tipe</th><th>Tank (L)</th><th>BBM</th><th>Total BBM</th><th>Status</th><th></th></tr></thead><tbody id="arm-tb"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ==================== RUTE ==================== -->
+<div class="pg" id="pg-rut">
+  <div class="pnl"><div class="pnl-h"><div class="pnl-t">Manajemen Rute &amp; Lokasi — Manokwari</div><button class="btn btn-g btn-sm" onclick="openRut(-1)">+ Tambah Rute</button></div>
+    <div class="pnl-b" id="rut-list"></div>
+  </div>
+  <div class="pnl"><div class="pnl-h"><div class="pnl-t">Matriks Konsumsi per Kendaraan per Rute (L PP)</div></div>
+    <div class="ovx"><table id="rut-mx"></table></div>
+  </div>
+</div>
+
+<!-- ==================== SETTINGS ==================== -->
+<div class="pg" id="pg-set">
+  <div class="scard" style="background:linear-gradient(135deg,rgba(0,212,168,.07),transparent);border-color:rgba(0,212,168,.3);margin-bottom:14px">
+    <div class="scard-t" style="font-size:11px">
+      Koneksi Google Sheets Cloud
+      <button class="btn btn-s btn-sm" id="cloud-btn" onclick="loadDataCloud()" style="font-family:var(--m)">Cloud Tidak Terhubung</button>
+    </div>
+    <div id="cloud-conn-form">
+      <div style="font-size:11px;color:var(--t2);margin-bottom:10px">Data tersimpan permanen di Google Sheets. Tidak hilang saat refresh, bisa diakses dari mana saja. Ikuti 3 langkah:</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+        <div style="background:var(--s3);border-radius:5px;padding:10px;border-left:2px solid var(--g)"><div style="font-family:var(--m);font-size:8px;font-weight:700;color:var(--g);margin-bottom:4px">LANGKAH 1</div><div style="font-size:10px;color:var(--t2)">Buka <a href="https://script.google.com" target="_blank" style="color:var(--b)">script.google.com</a> → New Project → Paste isi file <strong style="color:var(--t1)">GoogleAppsScript_ERP_BBM.js</strong> → Save (Ctrl+S)</div></div>
+        <div style="background:var(--s3);border-radius:5px;padding:10px;border-left:2px solid var(--b)"><div style="font-family:var(--m);font-size:8px;font-weight:700;color:var(--b);margin-bottom:4px">LANGKAH 2</div><div style="font-size:10px;color:var(--t2)">Klik <strong style="color:var(--t1)">Deploy → New Deployment → Web App</strong>. Execute as: Me. Who has access: Anyone. Klik Deploy → Authorize. Copy URL.</div></div>
+        <div style="background:var(--s3);border-radius:5px;padding:10px;border-left:2px solid var(--a)"><div style="font-family:var(--m);font-size:8px;font-weight:700;color:var(--a);margin-bottom:4px">LANGKAH 3</div><div style="font-size:10px;color:var(--t2)">Paste URL Web App di kotak bawah ini lalu klik Hubungkan. Google Sheets otomatis dibuat dengan semua data armada dan rute.</div></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <input type="text" class="fi" id="cloud-url-in" placeholder="https://script.google.com/macros/s/XXXXX/exec" style="flex:1;font-family:var(--m);font-size:11px">
+        <button class="btn btn-g" onclick="connectCloud()">Hubungkan</button>
+      </div>
+    </div>
+    <div id="cloud-connected-info" style="display:none;margin-top:10px">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div style="font-size:11px;color:var(--t2)">Terhubung. Data otomatis tersimpan ke Google Sheets setiap ada perubahan.</div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-b btn-sm" onclick="window.open(SHEETSurl,'_blank')">Buka Spreadsheet</button>
+          <button class="btn btn-r btn-sm" onclick="disconnectCloudFn()">Putus Koneksi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sg-grid">
+    <div>
+      <div class="scard"><div class="scard-t">Harga BBM / Liter <button class="btn btn-g btn-sm" onclick="saveHarga()">Simpan</button></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="harga-grid"></div></div>
+      <div class="scard"><div class="scard-t">Standar Konsumsi L/km <button class="btn btn-g btn-sm" onclick="saveStd()">Simpan</button></div><div class="gr3"><div class="fg"><label class="fl">Trailer</label><input type="number" step="0.01" class="fi" id="std-trl" value="0.35"></div><div class="fg"><label class="fl">Tronton</label><input type="number" step="0.01" class="fi" id="std-trt" value="0.33"></div><div class="fg"><label class="fl">Truck</label><input type="number" step="0.01" class="fi" id="std-trk" value="0.22"></div></div></div>
+      <div class="scard"><div class="scard-t">Parameter Anomali <button class="btn btn-g btn-sm" onclick="saveBts()">Simpan</button></div><div class="gr2"><div class="fg"><label class="fl">Batas Boros (%)</label><input type="number" class="fi" id="bts-boros" value="25"></div><div class="fg"><label class="fl">Batas Alert (%)</label><input type="number" class="fi" id="bts-alert" value="40"></div><div class="fg"><label class="fl">Min. Interval (jam)</label><input type="number" class="fi" id="bts-iv" value="12"></div><div class="fg"><label class="fl">Jam Mulai Ops</label><input type="number" class="fi" id="bts-js" value="6"></div><div class="fg"><label class="fl">Jam Selesai Ops</label><input type="number" class="fi" id="bts-je" value="20"></div></div></div>
+      <div class="scard"><div class="scard-t">Daftar SPBU <button class="btn btn-a btn-sm" onclick="addSPBU()">+ Tambah</button></div><div id="spbu-list"></div><button class="btn btn-s btn-sm" style="margin-top:6px;width:100%" onclick="saveSPBU()">Simpan SPBU</button></div>
+    </div>
+    <div>
+      <div class="scard"><div class="scard-t">Tank BBM Utama <button class="btn btn-g btn-sm" onclick="saveTank()">Simpan</button></div><div class="gr2"><div class="fg"><label class="fl">Kapasitas Tank A (L)</label><input type="number" class="fi" id="tA-c" value="5000"></div><div class="fg"><label class="fl">Stok Tank A (L)</label><input type="number" class="fi" id="tA-s" value="3600"></div><div class="fg"><label class="fl">Kapasitas Tank B (L)</label><input type="number" class="fi" id="tB-c" value="2000"></div><div class="fg"><label class="fl">Stok Tank B (L)</label><input type="number" class="fi" id="tB-s" value="800"></div></div><div id="tank-bars"></div></div>
+      <div class="scard"><div class="scard-t">Edit Armada <button class="btn btn-a btn-sm" onclick="openArm(0)">+ Tambah</button></div><div style="overflow-y:auto;max-height:260px"><table><thead><tr><th>Driver</th><th>Plat</th><th>Tank</th><th>Status</th><th></th></tr></thead><tbody id="set-arm"></tbody></table></div></div>
+      <div class="scard"><div class="scard-t">Pengaturan Perusahaan <button class="btn btn-g btn-sm" onclick="savePerush()">Simpan</button></div><div class="fg"><label class="fl">Nama Perusahaan</label><input type="text" class="fi" id="p-nama" value="PT Logistik Manokwari"></div><div class="fg"><label class="fl">Kota Operasional</label><input type="text" class="fi" id="p-kota" value="Manokwari, Papua Barat"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MANUAL ==================== -->
+<div class="pg" id="pg-man">
+  <div class="pnl" style="background:linear-gradient(135deg,rgba(0,229,184,.05),transparent)">
+    <div class="pnl-h"><div class="pnl-t" style="color:var(--g);font-size:14px">MANUAL PENGGUNAAN ERP BBM — PT LOGISTIK MANOKWARI</div></div>
+    <div class="pnl-b">
+      <div class="mn-body" style="margin-bottom:14px">Sistem ini mengelola konsumsi solar 18 kendaraan armada. Ada dua peran: <strong>Admin</strong> (input data harian) dan <strong>Pimpinan</strong> (approve request, pantau laporan). Gunakan tombol ADMIN / PIMPINAN di kanan atas untuk berpindah peran. Mode Pimpinan dilindungi password — default: <strong>pimpinan123</strong> (bisa diubah di kode, cari <code>PWD_PIMPINAN</code>).</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px">
+        <div style="background:var(--s3);border-radius:6px;padding:10px;text-align:center"><div style="font-size:18px;margin-bottom:4px">&#x270D;</div><div style="font-family:var(--m);font-size:9px;color:var(--g);font-weight:700">ADMIN INPUT</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Buat request BBM</div></div>
+        <div style="background:var(--s3);border-radius:6px;padding:10px;text-align:center"><div style="font-size:18px;margin-bottom:4px">&#x23F3;</div><div style="font-family:var(--m);font-size:9px;color:var(--a);font-weight:700">PENDING</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Menunggu approval</div></div>
+        <div style="background:var(--s3);border-radius:6px;padding:10px;text-align:center"><div style="font-size:18px;margin-bottom:4px">&#x2714;</div><div style="font-family:var(--m);font-size:9px;color:var(--g);font-weight:700">APPROVE</div><div style="font-size:10px;color:var(--t3);margin-top:2px">Pimpinan setujui</div></div>
+        <div style="background:var(--s3);border-radius:6px;padding:10px;text-align:center"><div style="font-size:18px;margin-bottom:4px">&#x26FD;</div><div style="font-family:var(--m);font-size:9px;color:var(--b);font-weight:700">DONE</div><div style="font-size:10px;color:var(--t3);margin-top:2px">BBM diisi, tercatat</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="two">
+    <div class="pnl">
+      <div class="pnl-h"><div class="pnl-t">Panduan Admin</div></div>
+      <div class="pnl-b">
+        <div class="mn-title">Membuat Request BBM</div>
+        <div class="mstep"><div class="mstep-n">1</div><div class="mstep-b">Klik menu <strong>Request BBM</strong> di sidebar kiri</div></div>
+        <div class="mstep"><div class="mstep-n">2</div><div class="mstep-b">Pilih <strong>Driver</strong> — kendaraan otomatis terisi sesuai driver</div></div>
+        <div class="mstep"><div class="mstep-n">3</div><div class="mstep-b">Pilih <strong>SPBU</strong>, <strong>Jenis BBM</strong>, dan <strong>Rute Tujuan</strong></div></div>
+        <div class="mstep"><div class="mstep-n">4</div><div class="mstep-b">Isi <strong>Volume (Liter)</strong> — lihat rekomendasi di kotak info (sudah dihitung otomatis)</div></div>
+        <div class="mstep"><div class="mstep-n">5</div><div class="mstep-b"><strong style="color:var(--r)">WAJIB isi Odometer</strong> — tanpa ini, sistem tidak bisa deteksi anomali konsumsi</div></div>
+        <div class="mstep"><div class="mstep-n">6</div><div class="mstep-b">Klik <strong>Kirim Request</strong> — masuk antrian approval Pimpinan</div></div>
+        <div class="mn-title" style="margin-top:14px">Setelah BBM Diisi di SPBU</div>
+        <div class="mstep"><div class="mstep-n">1</div><div class="mstep-b">Buka menu <strong>Approval</strong></div></div>
+        <div class="mstep"><div class="mstep-n">2</div><div class="mstep-b">Cari request status <span class="b- b-g">APPROVED</span></div></div>
+        <div class="mstep"><div class="mstep-n">3</div><div class="mstep-b">Klik <strong>Mark Done</strong> setelah BBM benar-benar diisi. Data otomatis masuk riwayat.</div></div>
+        <div class="mstep"><div class="mstep-n">4</div><div class="mstep-b">Simpan struk SPBU fisik sebagai bukti pembanding</div></div>
+      </div>
+    </div>
+    <div class="pnl">
+      <div class="pnl-h"><div class="pnl-t">Panduan Pimpinan</div></div>
+      <div class="pnl-b">
+        <div class="mn-title">Menyetujui Request</div>
+        <div class="mstep"><div class="mstep-n">1</div><div class="mstep-b">Klik menu <strong>Approval</strong> — badge merah menunjukkan jumlah pending</div></div>
+        <div class="mstep"><div class="mstep-n">2</div><div class="mstep-b">Periksa detail: driver, kendaraan, volume, biaya, rute</div></div>
+        <div class="mstep"><div class="mstep-n">3</div><div class="mstep-b">Jika muncul <strong style="color:var(--r)">MELEBIHI TANK!</strong> pertimbangkan tolak — indikasi volume tidak wajar</div></div>
+        <div class="mstep"><div class="mstep-n">4</div><div class="mstep-b">Klik <strong>Approve</strong> atau <strong>Tolak</strong></div></div>
+        <div class="mn-title" style="margin-top:14px">Memantau Armada</div>
+        <div class="mstep"><div class="mstep-n">•</div><div class="mstep-b"><strong>Deteksi Pencurian</strong> — flag otomatis 4 jenis anomali, cek rutin setiap hari</div></div>
+        <div class="mstep"><div class="mstep-n">•</div><div class="mstep-b"><strong>Efisiensi BBM</strong> — identifikasi kendaraan BOROS vs EFISIEN dari data aktual</div></div>
+        <div class="mstep"><div class="mstep-n">•</div><div class="mstep-b"><strong>Jadwal Pengisian</strong> — prediksi kapan armada perlu diisi berikutnya</div></div>
+        <div class="mstep"><div class="mstep-n">•</div><div class="mstep-b"><strong>Rekomendasi Isi</strong> — matriks volume optimal per kendaraan per rute</div></div>
+        <div class="mstep"><div class="mstep-n">•</div><div class="mstep-b"><strong>Laporan</strong> — grafik distribusi, tren bulanan, ranking driver</div></div>
+        <div class="mn-title" style="margin-top:14px">Pengaturan Penting</div>
+        <div class="mstep"><div class="mstep-n">•</div><div class="mstep-b">Ubah <strong>harga BBM</strong> setiap ada perubahan harga Pertamina</div></div>
+        <div class="mstep"><div class="mstep-n">•</div><div class="mstep-b">Sesuaikan <strong>standar konsumsi L/km</strong> setelah data history cukup terkumpul</div></div>
+        <div class="mstep"><div class="mstep-n">•</div><div class="mstep-b">Atur <strong>jam operasional</strong> di Pengaturan > Parameter Anomali</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="pnl">
+    <div class="pnl-h"><div class="pnl-t">Tabel Rute Manokwari — Referensi Konsumsi &amp; Medan</div></div>
+    <div class="ovx"><table>
+      <thead><tr><th>Rute (PP)</th><th>Jarak PP</th><th>Medan</th><th>Faktor</th><th>Est. Trailer (L)</th><th>Est. Tronton (L)</th><th>Est. Truck (L)</th><th>Muatan Khusus</th><th>Keterangan</th></tr></thead>
+      <tbody>
+        <tr><td class="td-n">Pelabuhan → Sowi 4</td><td class="td-m">24 km</td><td><span class="tag tag-g">Datar</span></td><td class="td-m">×1.00</td><td class="td-g">9 L</td><td class="td-g">8 L</td><td class="td-g">6 L</td><td>—</td><td style="color:var(--t3)">Dalam kota, 1 RET</td></tr>
+        <tr><td class="td-n">Pelabuhan → Maruni</td><td class="td-m">56 km</td><td><span class="tag tag-a">Berbukit</span></td><td class="td-m">×1.15</td><td class="td-g">23 L</td><td class="td-g">21 L</td><td class="td-g">14 L</td><td>—</td><td style="color:var(--t3)">Tanjakan km 15-22, 1 RET</td></tr>
+        <tr><td class="td-n">Pelabuhan → SP 4</td><td class="td-m">84 km</td><td><span class="tag tag-a">Tanjakan Sedang</span></td><td class="td-m">×1.20</td><td class="td-g">36 L</td><td class="td-g">33 L</td><td class="td-g">22 L</td><td>—</td><td style="color:var(--t3)">Trans Papua, 1 RET</td></tr>
+        <tr><td class="td-n">Pelabuhan → SP 9</td><td class="td-m">150 km</td><td><span class="tag tag-r">Tanjakan Berat</span></td><td class="td-m">×1.30</td><td class="td-g">69 L</td><td class="td-g">64 L</td><td class="td-g">43 L</td><td>—</td><td style="color:var(--t3)">Tikungan tajam, 1 RET</td></tr>
+        <tr><td class="td-n">Pelabuhan → Oransbari</td><td class="td-m">220 km</td><td><span class="tag tag-r">Tanjakan Berat</span></td><td class="td-m">×1.35</td><td class="td-g">104 L</td><td class="td-g">98 L</td><td class="td-g">65 L</td><td>—</td><td style="color:var(--t3)">Pegunungan, 1 RET</td></tr>
+        <tr><td class="td-n">Pelabuhan → Ransiki</td><td class="td-m">270 km</td><td><span class="tag tag-r">Tanjakan Berat</span></td><td class="td-m">×1.40</td><td class="td-g">133 L</td><td class="td-g">124 L</td><td class="td-g">83 L</td><td>—</td><td style="color:var(--t3)">Jalan rusak sebagian, 1 RET</td></tr>
+        <tr><td class="td-n">Pelabuhan → Kota Bintuni</td><td class="td-m">350 km</td><td><span class="tag tag-r">Tanjakan Berat</span></td><td class="td-m">×1.45</td><td class="td-g">178 L</td><td class="td-g">167 L</td><td class="td-g">111 L</td><td>—</td><td style="color:var(--t3)">Rute terpanjang, 1 RET</td></tr>
+        <tr><td class="td-n">Pelabuhan → Tahota (Kayu)</td><td class="td-m">190 km</td><td><span class="tag tag-r">Tanjakan Berat</span></td><td class="td-m">×1.55</td><td class="td-g">103 L</td><td class="td-g">97 L</td><td class="td-g">65 L</td><td><span class="tag tag-r">25 Ton</span></td><td style="color:var(--t3)">Muatan kayu full, 1 RET</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="pnl">
+    <div class="pnl-h"><div class="pnl-t">Tips &amp; Peringatan Penting</div></div>
+    <div class="pnl-b">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+        <div style="background:rgba(0,229,184,.06);border:1px solid var(--gc);border-radius:5px;padding:10px"><div style="font-family:var(--m);font-size:9px;color:var(--g);font-weight:700;margin-bottom:5px">ODOMETER WAJIB</div><div style="font-size:10px;color:var(--t2)">Selalu isi odometer saat input. Tanpa ini, sistem tidak bisa deteksi anomali konsumsi dan analisis efisiensi tidak valid.</div></div>
+        <div style="background:rgba(245,158,11,.06);border:1px solid var(--ac);border-radius:5px;padding:10px"><div style="font-family:var(--m);font-size:9px;color:var(--a);font-weight:700;margin-bottom:5px">RUTE PP = PULANG-PERGI</div><div style="font-size:10px;color:var(--t2)">Semua rute sudah dihitung pulang-pergi (PP). Pilih rute sesuai perjalanan aktual, termasuk 1 RET yang tercantum.</div></div>
+        <div style="background:rgba(59,130,246,.06);border:1px solid var(--bc);border-radius:5px;padding:10px"><div style="font-family:var(--m);font-size:9px;color:var(--b);font-weight:700;margin-bottom:5px">REKOMENDASI VOLUME</div><div style="font-size:10px;color:var(--t2)">Ikuti rekomendasi di form Request. Dihitung dari jarak PP × faktor medan × tipe kendaraan + buffer 10%.</div></div>
+        <div style="background:rgba(239,68,68,.06);border:1px solid var(--rc);border-radius:5px;padding:10px"><div style="font-family:var(--m);font-size:9px;color:var(--r);font-weight:700;margin-bottom:5px">ALERT MERAH = PRIORITAS</div><div style="font-size:10px;color:var(--t2)">Alert berwarna merah adalah potensi pencurian. Harus diinvestigasi segera dengan konfirmasi struk SPBU.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </div><!-- end body -->
+</div><!-- end main -->
+</div><!-- end app -->
+
+<!-- MODAL ARMADA -->
+<div class="mo" id="mo-arm">
+  <div class="mo-box">
+    <div class="mo-t">Edit / Tambah Data Armada <button class="mo-x" onclick="closeMo('mo-arm')">&#x2715;</button></div>
+    <input type="hidden" id="ma-id">
+    <div class="gr2"><div class="fg"><label class="fl">Nama Driver</label><input type="text" class="fi" id="ma-drv"></div><div class="fg"><label class="fl">No. Plat</label><input type="text" class="fi" id="ma-plat"></div></div>
+    <div class="gr2"><div class="fg"><label class="fl">Jenis Kendaraan</label><input type="text" class="fi" id="ma-jenis"></div><div class="fg"><label class="fl">Tipe</label><select class="fs" id="ma-tipe"><option>Trailer</option><option>Tronton</option><option>Truck</option></select></div></div>
+    <div class="gr2"><div class="fg"><label class="fl">Kapasitas Tank (L)</label><input type="number" class="fi" id="ma-tank"></div><div class="fg"><label class="fl">BBM Default</label><select class="fs" id="ma-bbm"><option>Solar</option><option>Dexlite</option><option>Pertalite</option><option>Pertamax</option></select></div></div>
+    <div class="fg"><label class="fl">Status</label><select class="fs" id="ma-stat"><option>Aktif</option><option>Non-aktif</option><option>Servis</option></select></div>
+    <div class="fe"><button class="btn btn-s" onclick="closeMo('mo-arm')">Batal</button><button class="btn btn-g" onclick="saveArm()">Simpan</button></div>
+  </div>
+</div>
+
+<!-- MODAL RUTE -->
+<div class="mo" id="mo-rut">
+  <div class="mo-box">
+    <div class="mo-t">Tambah / Edit Rute <button class="mo-x" onclick="closeMo('mo-rut')">&#x2715;</button></div>
+    <input type="hidden" id="mr-idx">
+    <div class="fg"><label class="fl">Nama Rute / Tujuan</label><input type="text" class="fi" id="mr-nama"></div>
+    <div class="gr3">
+      <div class="fg"><label class="fl">Jarak 1 Jalan (km)</label><input type="number" class="fi" id="mr-km"></div>
+      <div class="fg"><label class="fl">RET (ulang-alik)</label><input type="number" class="fi" id="mr-ret" value="1" min="1"></div>
+      <div class="fg"><label class="fl">Waktu PP (jam)</label><input type="number" step="0.5" class="fi" id="mr-wkt"></div>
+    </div>
+    <div class="fg"><label class="fl">Kondisi Medan</label>
+      <div class="ts" id="ts-wr"><div class="ts-o on" onclick="selT(this,'Datar')">Datar</div><div class="ts-o" onclick="selT(this,'Berbukit')">Berbukit</div><div class="ts-o" onclick="selT(this,'Tanjakan Sedang')">Tanjakan Sedang</div><div class="ts-o" onclick="selT(this,'Tanjakan Berat')">Tanjakan Berat</div></div>
+      <input type="hidden" id="mr-medan" value="Datar">
+    </div>
+    <div class="gr2">
+      <div class="fg"><label class="fl">Faktor Konsumsi (x)</label><input type="number" step="0.05" class="fi" id="mr-fak" value="1.00"><div style="font-family:var(--m);font-size:8px;color:var(--t3);margin-top:3px">1.00=Datar · 1.15=Berbukit · 1.25=Tanjakan · 1.40=Berat</div></div>
+      <div class="fg"><label class="fl">Muatan Khusus (ton)</label><input type="number" step="0.5" class="fi" id="mr-mtn" placeholder="0 = normal"><div style="font-family:var(--m);font-size:8px;color:var(--t3);margin-top:3px">Contoh: 25 untuk Tahota muatan kayu</div></div>
+    </div>
+    <div class="gr2"><div class="fg"><label class="fl">Titik Asal</label><input type="text" class="fi" id="mr-dari"></div><div class="fg"><label class="fl">Titik Tujuan</label><input type="text" class="fi" id="mr-tujuan"></div></div>
+    <div class="gr2"><div class="fg"><label class="fl">Status</label><select class="fs" id="mr-stat"><option>Aktif</option><option>Non-aktif</option></select></div><div class="fg"><label class="fl">Keterangan</label><input type="text" class="fi" id="mr-ket"></div></div>
+    <div class="fe"><button class="btn btn-s" onclick="closeMo('mo-rut')">Batal</button><button class="btn btn-g" onclick="saveRut()">Simpan Rute</button></div>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   DATA MODEL
+================================================================ */
+let role='admin';
+
+let ARM=[
+  {id:1,uid:'TRL001',drv:'Hendrik',plat:'PB 8549 ME',jenis:'Hino SG 260 J',tipe:'Trailer',tank:300,bbm:'Solar',stat:'Aktif'},
+  {id:2,uid:'TRL002',drv:'Johan',plat:'PB 8947 MC',jenis:'Hino SG 260 J',tipe:'Trailer',tank:300,bbm:'Solar',stat:'Aktif'},
+  {id:3,uid:'TRL003',drv:'Philipus',plat:'PB 8836 ML',jenis:'Hino SG 260 J',tipe:'Trailer',tank:300,bbm:'Solar',stat:'Aktif'},
+  {id:4,uid:'TRL004',drv:'Willy',plat:'PB 8692 MC',jenis:'Hino FM 320 P',tipe:'Trailer',tank:350,bbm:'Solar',stat:'Aktif'},
+  {id:5,uid:'TRL005',drv:'Om Mus',plat:'PB 8673 MC',jenis:'Hino FM 320 P',tipe:'Trailer',tank:350,bbm:'Solar',stat:'Aktif'},
+  {id:6,uid:'TRL017',drv:'Agus',plat:'W 8127 ED',jenis:'Hino SG 280 TH',tipe:'Trailer',tank:300,bbm:'Solar',stat:'Aktif'},
+  {id:7,uid:'TRL018',drv:'Noval',plat:'W 8373 ED',jenis:'Hino SG 280 TH',tipe:'Trailer',tank:300,bbm:'Solar',stat:'Aktif'},
+  {id:8,uid:'TRL008',drv:'Maxi',plat:'PB 8766 MF',jenis:'Hino SG 285 TH',tipe:'Trailer',tank:320,bbm:'Solar',stat:'Aktif'},
+  {id:9,uid:'TRL009',drv:'Hany',plat:'PB 8311 MM',jenis:'Hino SG 285 TH',tipe:'Trailer',tank:320,bbm:'Solar',stat:'Aktif'},
+  {id:10,uid:'TRT001',drv:'Donatus',plat:'PB 8887 ME',jenis:'Hino FM 260 JD',tipe:'Tronton',tank:260,bbm:'Solar',stat:'Aktif'},
+  {id:11,uid:'TRT002',drv:'Aldo',plat:'PB 8312 MM',jenis:'Hino FM 280 JN',tipe:'Tronton',tank:260,bbm:'Solar',stat:'Aktif'},
+  {id:12,uid:'TRT003',drv:'(Kosong)',plat:'-',jenis:'Tronton',tipe:'Tronton',tank:250,bbm:'Solar',stat:'Non-aktif'},
+  {id:13,uid:'TRK001',drv:'Jonas',plat:'PB 8913 MD',jenis:'Dyna 130 XT',tipe:'Truck',tank:120,bbm:'Solar',stat:'Aktif'},
+  {id:14,uid:'TRK002',drv:'Aldy',plat:'PB 8366 MD',jenis:'Dyna 130 XT',tipe:'Truck',tank:120,bbm:'Solar',stat:'Aktif'},
+  {id:15,uid:'TRK003',drv:'Doni',plat:'PB 8806 MB',jenis:'Dyna 130 XT',tipe:'Truck',tank:120,bbm:'Solar',stat:'Aktif'},
+  {id:16,uid:'TRK004',drv:'Rofin',plat:'L 8320 CAB',jenis:'Dyna 136 HT',tipe:'Truck',tank:130,bbm:'Solar',stat:'Aktif'},
+  {id:17,uid:'TRK005',drv:'Robi',plat:'W 8088 ED',jenis:'Hino 136 HDL',tipe:'Truck',tank:130,bbm:'Solar',stat:'Aktif'},
+  {id:18,uid:'TRK006',drv:'(Kosong)',plat:'-',jenis:'Hino 136 HDL',tipe:'Truck',tank:130,bbm:'Solar',stat:'Non-aktif'},
+];
+
+let RUT=[
+  {id:1,nm:'Pelabuhan ke Dalam Kota / Sowi 4',km:12,ret:1,wkt:1.0,med:'Datar',fak:1.00,mtn:0,dari:'Pelabuhan Manokwari',tujuan:'Sowi 4',ket:'Jalan perkotaan, 1 RET',stat:'Aktif'},
+  {id:2,nm:'Pelabuhan ke Maruni',km:28,ret:1,wkt:2.0,med:'Berbukit',fak:1.15,mtn:0,dari:'Pelabuhan Manokwari',tujuan:'Maruni',ket:'Tanjakan sedang km 15-22, 1 RET',stat:'Aktif'},
+  {id:3,nm:'Pelabuhan ke SP 4',km:42,ret:1,wkt:3.0,med:'Tanjakan Sedang',fak:1.20,mtn:0,dari:'Pelabuhan Manokwari',tujuan:'SP 4',ket:'Trans Papua, tanjakan km 30-38, 1 RET',stat:'Aktif'},
+  {id:4,nm:'Pelabuhan ke SP 9',km:75,ret:1,wkt:5.0,med:'Tanjakan Berat',fak:1.30,mtn:0,dari:'Pelabuhan Manokwari',tujuan:'SP 9',ket:'Tikungan tajam, tanjakan panjang, 1 RET',stat:'Aktif'},
+  {id:5,nm:'Pelabuhan ke Oransbari',km:110,ret:1,wkt:7.0,med:'Tanjakan Berat',fak:1.35,mtn:0,dari:'Pelabuhan Manokwari',tujuan:'Oransbari',ket:'Pegunungan, jalan sempit, 1 RET',stat:'Aktif'},
+  {id:6,nm:'Pelabuhan ke Ransiki',km:135,ret:1,wkt:9.0,med:'Tanjakan Berat',fak:1.40,mtn:0,dari:'Pelabuhan Manokwari',tujuan:'Ransiki',ket:'Sebagian jalan rusak, 1 RET',stat:'Aktif'},
+  {id:7,nm:'Pelabuhan ke Kota Bintuni',km:175,ret:1,wkt:12.0,med:'Tanjakan Berat',fak:1.45,mtn:0,dari:'Pelabuhan Manokwari',tujuan:'Kota Bintuni',ket:'Rute terpanjang, 1 RET',stat:'Aktif'},
+  {id:8,nm:'Pelabuhan ke Tahota (Muatan Kayu 25T)',km:95,ret:1,wkt:6.5,med:'Tanjakan Berat',fak:1.55,mtn:25,dari:'Pelabuhan Manokwari',tujuan:'Tahota',ket:'Muatan kayu full 25 ton, 1 RET',stat:'Aktif'},
+];
+
+let SPBUS=['SPBU Pertamina Rendani','SPBU Pertamina Wosi','SPBU Pertamina SP2','SPBU Pertamina Amban','SPBU Pertamina Sanggeng'];
+let HARGA={Solar:6800,Dexlite:14050,Pertalite:10000,Pertamax:13900};
+let STD={Trailer:0.35,Tronton:0.33,Truck:0.22};
+let BTS={boros:25,alert:40,iv:12,js:6,je:20};
+let REQ=[],TRX=[];
+let NID=1000;
+
+/* ================================================================
+   SEED DATA
+================================================================ */
+(function seed(){
+  const now=new Date();
+  const aktif=ARM.filter(a=>a.stat==='Aktif');
+  for(let i=0;i<45;i++){
+    const a=aktif[i%aktif.length];
+    const d=new Date(now);d.setDate(d.getDate()-Math.floor(Math.random()*30));
+    const r=RUT[i%RUT.length];
+    const kmPP=r.km*2*r.ret;
+    const mFak=r.mtn>0?1+(r.mtn/100)*.8:1;
+    let L=Math.round(STD[a.tipe]*r.fak*mFak*kmPP*(0.85+Math.random()*.3));
+    L=Math.min(L,a.tank);
+    const km=7000+i*700+Math.floor(Math.random()*300);
+    let jam=String(7+Math.floor(Math.random()*11)).padStart(2,'0')+':'+String(Math.floor(Math.random()*60)).padStart(2,'0');
+    if(i===4){L=a.tank+55;}
+    if(i===9){jam='01:45';}
+    if(i===15){/*no km - handled by km=0 override*/}
+    TRX.push({id:i+1,tgl:d.toISOString().split('T')[0],jam,drv:a.drv,did:a.id,uid:a.uid,plat:a.plat,jenis:a.jenis,tipe:a.tipe,spbu:SPBUS[i%SPBUS.length],bbm:a.bbm,L,km:i===15?0:km,biaya:L*HARGA[a.bbm],rut:r.nm,rid:r.id,fak:r.fak});
+  }
+})();
+
+/* ================================================================
+   ANALYTICS ENGINE
+================================================================ */
+function getAnom(){
+  const res=[];
+  const byV={};
+  TRX.forEach(t=>{if(!byV[t.did])byV[t.did]=[];byV[t.did].push(t);});
+  Object.values(byV).forEach(list=>{
+    list.sort((a,b)=>a.tgl.localeCompare(b.tgl)||a.jam.localeCompare(b.jam));
+    list.forEach((t,i)=>{
+      const a=ARM.find(x=>x.id===t.did);if(!a)return;
+      if(t.L>a.tank) res.push({tid:t.id,jenis:'PENCURIAN',sv:'r',drv:t.drv,uid:t.uid,plat:t.plat,tgl:t.tgl,jam:t.jam,ttl:'Volume melebihi kapasitas tangki',dtl:`Diisi ${t.L}L, tangki hanya ${a.tank}L. Selisih ${t.L-a.tank}L tidak bisa masuk tangki — indikasi pencurian.`,spbu:t.spbu});
+      const j=parseInt(t.jam.split(':')[0]);
+      if(j<BTS.js||j>=BTS.je) res.push({tid:t.id,jenis:'PENCURIAN',sv:'r',drv:t.drv,uid:t.uid,plat:t.plat,tgl:t.tgl,jam:t.jam,ttl:`Pengisian jam tidak wajar (${t.jam})`,dtl:`Di luar jam operasional ${BTS.js}:00–${BTS.je}:00. Verifikasi ke driver dan SPBU.`,spbu:t.spbu});
+      if(i>0){
+        const prev=list[i-1];
+        const dtA=new Date(t.tgl+'T'+t.jam),dtB=new Date(prev.tgl+'T'+prev.jam);
+        const dh=(dtA-dtB)/3600000;
+        if(dh>0&&dh<BTS.iv) res.push({tid:t.id,jenis:'FREKUENSI',sv:'a',drv:t.drv,uid:t.uid,plat:t.plat,tgl:t.tgl,jam:t.jam,ttl:`Isi terlalu sering (jeda ${dh.toFixed(1)} jam)`,dtl:`Terakhir isi ${prev.tgl} ${prev.jam}. Min. interval ${BTS.iv} jam.`,spbu:t.spbu});
+        if(t.km>0&&prev.km>0){const jarak=t.km-prev.km;if(jarak>0){const aL=prev.L/jarak,std=STD[a.tipe]||.35,pct=(aL-std)/std*100;if(pct>BTS.alert) res.push({tid:t.id,jenis:'KONSUMSI',sv:'a',drv:t.drv,uid:t.uid,plat:t.plat,tgl:t.tgl,jam:t.jam,ttl:`Konsumsi tidak wajar: ${aL.toFixed(3)} L/km (+${pct.toFixed(0)}%)`,dtl:`Standar ${a.tipe}: ${std} L/km. Jarak: ${jarak}km, BBM sebelumnya: ${prev.L}L.`,spbu:t.spbu});}}
+      }
+      if(!t.km||t.km===0) res.push({tid:t.id,jenis:'DATA',sv:'p',drv:t.drv,uid:t.uid,plat:t.plat,tgl:t.tgl,jam:t.jam,ttl:'Odometer tidak diisi',dtl:`Pengisian ${t.L}L untuk ${t.drv} (${t.plat}) tanpa data odometer.`,spbu:t.spbu});
+    });
+  });
+  return res;
+}
+
+function getEff(){
+  return ARM.filter(a=>a.stat==='Aktif'&&!a.drv.startsWith('(')).map(a=>{
+    const tx=TRX.filter(t=>t.did===a.id&&t.km>0).sort((x,y)=>x.tgl.localeCompare(y.tgl)||x.jam.localeCompare(y.jam));
+    let tL=0,tKm=0;for(let i=1;i<tx.length;i++){const km=tx[i].km-tx[i-1].km;if(km>0){tKm+=km;tL+=tx[i-1].L;}}
+    const aL=tKm>0?tL/tKm:null,std=STD[a.tipe]||.35,pct=aL?(aL-std)/std*100:null;
+    return{a,std,aL,pct,tL,tKm};
+  });
+}
+
+function getSched(){
+  return ARM.filter(a=>a.stat==='Aktif'&&!a.drv.startsWith('(')).map(a=>{
+    const tx=TRX.filter(t=>t.did===a.id).sort((x,y)=>y.tgl.localeCompare(x.tgl)||y.jam.localeCompare(x.jam));
+    const tL=tx.reduce((s,t)=>s+t.L,0);
+    const fD=tx.length?new Date(tx[tx.length-1].tgl):new Date(Date.now()-30*86400000);
+    const days=Math.max((new Date()-fD)/86400000,1);
+    const pd=tL/days;
+    const lD=tx[0]?new Date(tx[0].tgl):new Date(Date.now()-7*86400000);
+    const ds=(new Date()-lD)/86400000;
+    const sisa=Math.max(a.tank-Math.min(pd*ds,a.tank),0);
+    const hr=pd>0?sisa/pd:999;
+    return{a,pd,sisa,hr};
+  }).sort((a,b)=>a.hr-b.hr);
+}
+
+function calcReko(a,r){
+  const kmPP=r.km*2*(r.ret||1);
+  const std=STD[a.tipe]||.35;
+  const mFak=r.mtn>0?1+(r.mtn/100)*.8:1;
+  const eff=std*r.fak*mFak;
+  const need=Math.ceil(eff*kmPP);
+  const rec=Math.min(need+Math.ceil(need*.1),a.tank);
+  return{kmPP,eff,need,rec};
+}
+
+/* ================================================================
+   UI HELPERS
+================================================================ */
+function ntf(msg,type='ok'){
+  const n=document.getElementById('ntf');
+  n.textContent=msg;n.className='ntf on'+(type==='err'?' err':type==='wrn'?' wrn':'');
+  clearTimeout(n._t);n._t=setTimeout(()=>n.className='ntf',3000);
+}
+
+// Password pimpinan — bisa diganti di sini
+var PWD_PIMPINAN = 'pimpinan123';
+
+function setRole(r) {
+  if (r === 'pimpinan' && role !== 'pimpinan') {
+    // Tampilkan modal password
+    var mo = document.getElementById('mo-pwd');
+    mo.style.display = 'flex';
+    setTimeout(function(){ document.getElementById('pwd-input').focus(); }, 100);
+    return;
+  }
+  applyRole(r);
+}
+
+function applyRole(r) {
+  role = r;
+  document.getElementById('rb-a').className = 'rbtn' + (r === 'admin' ? ' on-a' : '');
+  document.getElementById('rb-p').className = 'rbtn' + (r === 'pimpinan' ? ' on-p' : '');
+  document.getElementById('rq-role').textContent = r.toUpperCase();
+  ntf('Mode aktif: ' + r.toUpperCase());
+}
+
+function checkPwd() {
+  var input = document.getElementById('pwd-input').value;
+  var errEl = document.getElementById('pwd-err');
+  if (input === PWD_PIMPINAN) {
+    closePwdModal();
+    applyRole('pimpinan');
+    ntf('Mode Pimpinan aktif!');
+  } else {
+    errEl.textContent = 'Password salah. Coba lagi.';
+    document.getElementById('pwd-input').value = '';
+    document.getElementById('pwd-input').focus();
+    // Shake animation
+    var inp = document.getElementById('pwd-input');
+    inp.style.borderColor = '#f03e3e';
+    inp.style.animation = 'shake .3s ease';
+    setTimeout(function(){ inp.style.borderColor = '#2d4570'; inp.style.animation = ''; }, 600);
+    setTimeout(function(){ errEl.textContent = ''; }, 3000);
+  }
+}
+
+function closePwdModal() {
+  document.getElementById('mo-pwd').style.display = 'none';
+  document.getElementById('pwd-input').value = '';
+  document.getElementById('pwd-err').textContent = '';
+}
+
+// Tutup modal kalau klik di luar
+document.addEventListener('click', function(e) {
+  var mo = document.getElementById('mo-pwd');
+  if (mo && e.target === mo) closePwdModal();
+});
+
+function go(p){
+  document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('on'));
+  document.getElementById('pg-'+p).classList.add('on');
+  document.querySelectorAll('.ni').forEach(n=>{if((n.getAttribute('onclick')||'').includes("'"+p+"'"))n.classList.add('on');});
+  const T={db:'Dashboard',req:'Request BBM',apv:'Approval',his:'Riwayat Pengisian',lap:'Laporan & Grafik',rek:'Rekomendasi Pengisian',eff:'Efisiensi BBM',jdw:'Jadwal Pengisian',anm:'Deteksi Pencurian BBM',arm:'Data Armada',rut:'Rute & Lokasi',set:'Pengaturan',man:'Manual Penggunaan'};
+  document.getElementById('pg-t').textContent=T[p]||p;
+  if(p==='db'){rDb();setTimeout(rDbC,100);}
+  if(p==='lap'){rLap();setTimeout(rLapC,100);}
+  if(p==='his')rHis();
+  if(p==='apv')rApv();
+  if(p==='arm')rArm();
+  if(p==='rut')rRut();
+  if(p==='set')rSet();
+  if(p==='eff'){rEff();setTimeout(rEffC,100);}
+  if(p==='jdw')rJdw();
+  if(p==='anm')rAnm();
+  if(p==='rek')rRek();
+}
+
+function initF(){
+  const ds=document.getElementById('rq-drv'),ks=document.getElementById('rq-ken'),rs=document.getElementById('rq-rut'),ss=document.getElementById('rq-spbu');
+  ds.innerHTML='<option value="">-- Pilih Driver --</option>';ks.innerHTML='<option value="">-- Pilih Kendaraan --</option>';rs.innerHTML='<option value="">-- Pilih Rute --</option>';ss.innerHTML='<option value="">-- Pilih SPBU --</option>';
+  ARM.filter(a=>a.stat==='Aktif'&&!a.drv.startsWith('(')).forEach(a=>{ds.innerHTML+=`<option value="${a.id}">${a.drv}</option>`;ks.innerHTML+=`<option value="${a.id}">${a.uid} — ${a.plat} (${a.jenis})</option>`;});
+  RUT.filter(r=>r.stat==='Aktif').forEach(r=>rs.innerHTML+=`<option value="${r.id}">${r.nm} (${r.km*2*r.ret}km PP)</option>`);
+  SPBUS.forEach(s=>ss.innerHTML+=`<option>${s}</option>`);
+  const fd=document.getElementById('flt-drv'),fk=document.getElementById('flt-ken');
+  if(fd){fd.innerHTML='<option value="all">Semua Driver</option>';ARM.filter(a=>!a.drv.startsWith('(')).forEach(a=>fd.innerHTML+=`<option value="${a.drv}">${a.drv}</option>`);}
+  if(fk){fk.innerHTML='<option value="all">Semua Kendaraan</option>';ARM.filter(a=>!a.drv.startsWith('(')).forEach(a=>fk.innerHTML+=`<option value="${a.plat}">${a.plat}</option>`);}
+  const n=new Date();
+  document.getElementById('rq-tgl').value=n.toISOString().split('T')[0];
+  document.getElementById('rq-jam').value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  const fm=document.getElementById('flt-bln');if(fm)fm.value=n.toISOString().slice(0,7);
+}
+
+function onDrv(){const id=parseInt(document.getElementById('rq-drv').value);const a=ARM.find(x=>x.id===id);if(a){document.getElementById('rq-ken').value=id;document.getElementById('rq-bbm').value=a.bbm;calcB();}}
+function onKen(){const id=parseInt(document.getElementById('rq-ken').value);const a=ARM.find(x=>x.id===id);if(a){document.getElementById('rq-drv').value=id;document.getElementById('rq-bbm').value=a.bbm;calcB();}}
+
+function calcB(){
+  const L=parseFloat(document.getElementById('rq-L').value)||0;
+  const j=document.getElementById('rq-bbm').value;
+  const h=HARGA[j]||0;
+  document.getElementById('e-h').textContent='Rp '+h.toLocaleString('id-ID');
+  document.getElementById('e-b').textContent='Rp '+Math.round(L*h).toLocaleString('id-ID');
+  const kid=parseInt(document.getElementById('rq-ken').value);const k=ARM.find(x=>x.id===kid);
+  const rid=parseInt(document.getElementById('rq-rut').value);const r=RUT.find(x=>x.id===rid);
+  if(k){document.getElementById('e-t').textContent=k.tank+' L';}
+  if(k&&r){
+    const{kmPP,eff,need,rec}=calcReko(k,r);
+    document.getElementById('e-r').textContent=(r.km*2*r.ret)+' km';
+    document.getElementById('e-k').textContent=need+' L';
+    document.getElementById('e-rek').textContent=rec+' L ('+Math.round(rec/k.tank*100)+'% tangki)';
+    document.getElementById('rq-reksys').innerHTML=`<div style="background:rgba(0,229,184,.07);border:1px solid var(--gc);border-radius:5px;padding:10px;margin-bottom:8px"><div style="font-family:var(--m);font-size:9px;color:var(--g);font-weight:700;margin-bottom:5px">REKOMENDASI ISI: ${rec} L</div><div style="font-family:var(--m);font-size:9px;color:var(--t2)">Rute: ${r.nm}<br>PP: ${kmPP}km | Faktor: ×${r.fak.toFixed(2)}${r.mtn>0?' | Muatan '+r.mtn+'T':''}<br>Eff: ${eff.toFixed(3)} L/km | Kebutuhan: ${need}L + 10% buffer</div></div>`;
+  }
+  const wb=document.getElementById('rq-wb');
+  if(k&&L>k.tank){wb.style.display='block';wb.textContent='PERINGATAN: '+L+'L melebihi kapasitas tangki '+k.tank+'L! Akan tercatat sebagai POTENSI PENCURIAN.';}
+  else wb.style.display='none';
+}
+
+function clrRq(){['rq-drv','rq-ken','rq-spbu','rq-rut'].forEach(i=>document.getElementById(i).value='');['rq-L','rq-km','rq-note'].forEach(i=>document.getElementById(i).value='');document.getElementById('rq-wb').style.display='none';document.getElementById('rq-reksys').textContent='Pilih kendaraan dan rute untuk melihat rekomendasi volume.';calcB();}
+
+function subRq(){
+  const did=parseInt(document.getElementById('rq-drv').value);const kid=parseInt(document.getElementById('rq-ken').value);const spbu=document.getElementById('rq-spbu').value;const bbm=document.getElementById('rq-bbm').value;const L=parseFloat(document.getElementById('rq-L').value);const km=parseInt(document.getElementById('rq-km').value)||0;const rid=parseInt(document.getElementById('rq-rut').value);const note=document.getElementById('rq-note').value;const tgl=document.getElementById('rq-tgl').value;const jam=document.getElementById('rq-jam').value;
+  if(!did||!kid||!spbu||!L){ntf('Lengkapi semua field wajib!','err');return;}
+  if(!km)ntf('Perhatian: Odometer tidak diisi. Analisis efisiensi tidak optimal.','wrn');
+  const a=ARM.find(x=>x.id===did);const k=ARM.find(x=>x.id===kid);const r=RUT.find(x=>x.id===rid);
+  const newReq = {id:NID++,tgl,jam,drv:a.drv,did,uid:a.uid,plat:k.plat,tipe:k.tipe,spbu,bbm,L,km,biaya:Math.round(L*HARGA[bbm]),rut:r?r.nm:'--',rid:rid||0,fak:r?r.fak:1,note:note||'Operasional',stat:'PENDING'};
+  REQ.push(newReq);
+  clrRq(); rTdRq(); rDb(); rApv();
+  if (isCloud) {
+    showSync('Menyimpan request ke Google Sheets...');
+    cloudApi('addRequest', {data:{
+      id:newReq.id, tanggal:tgl, jam:jam,
+      driver:a.drv, did:did, uid:a.uid, plat:k.plat, tipe:k.tipe,
+      spbu:spbu, bbm:bbm, liter:L, km:km,
+      biaya:newReq.biaya, rute:newReq.rut,
+      ruteId:rid||0, ruteFak:r?r.fak:1,
+      catatan:newReq.note, status:'PENDING',
+      createdAt:new Date().toISOString()
+    }}).then(function(){ hideSync(); ntf('Request tersimpan ke Google Sheets!'); })
+       .catch(function(e){ hideSync(); ntf('Request disimpan lokal. Gagal kirim cloud: '+e.message,'wrn'); });
+  } else {
+    ntf('Request BBM dikirim (mode lokal — cloud belum terhubung)!');
+  }
+}
+
+function rTdRq(){
+  const today=new Date().toISOString().split('T')[0];const list=REQ.filter(r=>r.tgl===today);const tb=document.getElementById('rq-td');
+  if(!list.length){tb.innerHTML='<tr><td colspan="5" class="empty">Belum ada request hari ini</td></tr>';return;}
+  tb.innerHTML=list.map(r=>`<tr><td class="td-m">${r.jam}</td><td class="td-n">${r.drv}</td><td class="td-g">${r.L}L</td><td style="font-size:10px;color:var(--t2)">${r.rut.split(' ke ')[1]||r.rut}</td><td><span class="b- ${r.stat==='PENDING'?'b-a':r.stat==='APPROVED'?'b-g':'b-r'}">${r.stat}</span></td></tr>`).join('');
+}
+
+/* ================================================================
+   DASHBOARD
+================================================================ */
+function rDb(){
+  const m=new Date().toISOString().slice(0,7);const mt=TRX.filter(t=>t.tgl.startsWith(m));
+  const tL=mt.reduce((a,b)=>a+b.L,0),tB=mt.reduce((a,b)=>a+b.biaya,0);const pend=REQ.filter(r=>r.stat==='PENDING').length;
+  document.getElementById('d-L').textContent=tL.toLocaleString('id-ID')+' L';document.getElementById('d-trx').textContent=mt.length+' transaksi';document.getElementById('d-B').textContent='Rp '+tB.toLocaleString('id-ID');document.getElementById('d-P').textContent=pend;document.getElementById('bdg-p').textContent=pend;
+  const an=getAnom();document.getElementById('d-A').textContent=an.length;document.getElementById('bdg-a').textContent=an.length;
+  const ef=getEff();document.getElementById('d-boros').textContent=ef.filter(e=>e.pct!==null&&e.pct>BTS.boros).length;
+  document.getElementById('d-jdw').textContent=getSched().filter(s=>s.hr<=2).length;
+  const aids=new Set(an.map(x=>String(x.tid)));
+  const rec=[...TRX].sort((a,b)=>b.id-a.id).slice(0,8);const tb=document.getElementById('d-rec');
+  if(!rec.length){tb.innerHTML='<tr><td colspan="8" class="empty">Belum ada data transaksi</td></tr>';return;}
+  tb.innerHTML=rec.map(t=>`<tr><td class="td-m">${t.tgl} ${t.jam}</td><td class="td-n">${t.drv}</td><td class="td-m">${t.plat}</td><td style="font-size:10px">${t.spbu}</td><td class="td-g">${t.L}L</td><td class="td-m">Rp ${t.biaya.toLocaleString('id-ID')}</td><td style="font-size:10px;color:var(--t2)">${t.rut.split(' ke ')[1]||t.rut}</td><td>${aids.has(String(t.id))?'<span class="b- b-CURI">ALERT</span>':'<span class="b- b-g">OK</span>'}</td></tr>`).join('');
+  document.getElementById('d-sync').textContent='Update: '+new Date().toLocaleTimeString('id-ID');
+}
+function rDbC(){
+  const C=(id,type,data,opts)=>{const el=document.getElementById(id);if(el._c)el._c.destroy();el._c=new Chart(el,{type,...data,options:{...opts,responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},...(opts||{})}});};
+  const byP={};TRX.forEach(t=>{byP[t.plat]=(byP[t.plat]||0)+t.L;});const s=Object.entries(byP).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  C('cBar','bar',{data:{labels:s.map(x=>x[0]),datasets:[{data:s.map(x=>x[1]),backgroundColor:'rgba(0,229,184,.65)',borderRadius:3}]}},{scales:{x:{ticks:{color:'#475569',font:{size:8}}},y:{ticks:{color:'#475569',font:{size:8}},grid:{color:'#1c2940'}}}});
+  const days={};const now=new Date();for(let i=13;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);days[d.toISOString().split('T')[0]]=0;}TRX.forEach(t=>{if(days[t.tgl]!==undefined)days[t.tgl]+=t.L;});
+  C('cLine','line',{data:{labels:Object.keys(days).map(d=>d.slice(5)),datasets:[{data:Object.values(days),borderColor:'#3b82f6',backgroundColor:'rgba(59,130,246,.08)',tension:.4,fill:true,pointRadius:2,borderWidth:1.5}]}},{scales:{x:{ticks:{color:'#475569',font:{size:8}}},y:{ticks:{color:'#475569',font:{size:8}},grid:{color:'#1c2940'}}}});
+}
+
+/* ================================================================
+   APPROVAL
+================================================================ */
+function rApv(){
+  const flt=document.getElementById('flt-ap').value;let data=flt==='all'?REQ:[...REQ].filter(r=>r.stat===flt);data=[...data].sort((a,b)=>b.id-a.id);const tb=document.getElementById('apv-tb');
+  if(!data.length){tb.innerHTML='<tr><td colspan="10" class="empty">Tidak ada request</td></tr>';return;}
+  tb.innerHTML=data.map(r=>{const a=ARM.find(x=>x.id===r.did);const wr=r.L>(a?a.tank:9999);return `<tr><td class="td-m">${r.tgl}<br><span style="color:var(--t3);font-size:9px">${r.jam}</span></td><td class="td-n">${r.drv}</td><td class="td-m">${r.uid} ${r.plat}</td><td style="font-size:10px">${r.spbu}</td><td>${r.bbm}</td><td class="td-g">${r.L}L${wr?'<div style="font-size:8px;color:var(--r);font-family:var(--m);font-weight:900">MELEBIHI TANK!</div>':''}</td><td class="td-m">Rp ${r.biaya.toLocaleString('id-ID')}</td><td style="font-size:10px;color:var(--t2)">${r.rut.split(' ke ')[1]||r.rut}</td><td><span class="b- ${r.stat==='PENDING'?'b-a':r.stat==='APPROVED'?'b-g':'b-r'}">${r.stat}</span></td><td style="white-space:nowrap">
+      ${r.stat==='PENDING'&&role==='pimpinan'?`<button class="btn-ap" onclick="apv(${r.id})">Approve</button><br><button class="btn-rj" onclick="rej(${r.id})">Tolak</button>`:''}
+      ${r.stat==='PENDING'&&role==='admin'?`<span style="font-family:var(--m);font-size:9px;color:var(--t3)">Menunggu<br>Pimpinan</span>`:''}
+      ${r.stat==='APPROVED'?`<button class="btn btn-b btn-sm" onclick="done(${r.id})">Mark Done</button>`:''}
+      ${r.stat==='REJECTED'?'<span style="font-family:var(--m);font-size:9px;color:var(--t3)">Ditolak</span>':''}
+    </td></tr>`;}).join('');
+  document.getElementById('bdg-p').textContent=REQ.filter(r=>r.stat==='PENDING').length;
+}
+function apv(id){
+  if(role!=='pimpinan'){ntf('Hanya Pimpinan yang bisa approve!','err');return;}
+  const r=REQ.find(x=>x.id===id);
+  if(!r) return;
+  r.stat='APPROVED'; rApv(); rDb();
+  if(isCloud){
+    showSync('Menyimpan approval...');
+    cloudApi('updateRequest',{id:id,status:'APPROVED'})
+      .then(function(){ hideSync(); ntf('Request disetujui & tersimpan ke cloud!'); })
+      .catch(function(e){ hideSync(); ntf('Approved lokal. Gagal cloud: '+e.message,'wrn'); });
+  } else { ntf('Request disetujui!'); }
+}
+function rej(id){
+  if(role!=='pimpinan'){ntf('Hanya Pimpinan yang bisa menolak!','err');return;}
+  const r=REQ.find(x=>x.id===id);
+  if(!r) return;
+  r.stat='REJECTED'; rApv(); rDb();
+  if(isCloud){
+    showSync('Menyimpan penolakan...');
+    cloudApi('updateRequest',{id:id,status:'REJECTED'})
+      .then(function(){ hideSync(); ntf('Request ditolak & tersimpan ke cloud.','wrn'); })
+      .catch(function(e){ hideSync(); ntf('Ditolak lokal. Gagal cloud: '+e.message,'wrn'); });
+  } else { ntf('Request ditolak.','wrn'); }
+}
+function done(id){
+  const r=REQ.find(x=>x.id===id); if(!r) return;
+  const a=ARM.find(x=>x.id===r.did)||{};
+  const trx={id:Date.now(),tgl:r.tgl,jam:r.jam,drv:r.drv,did:r.did,uid:r.uid,plat:r.plat,jenis:a.jenis||'',tipe:r.tipe||a.tipe||'--',spbu:r.spbu,bbm:r.bbm,L:r.L,km:r.km,biaya:r.biaya,rut:r.rut,rid:r.rid,fak:r.fak};
+  TRX.unshift(trx);
+  REQ.splice(REQ.indexOf(r),1);
+  rApv(); rDb(); rHis();
+  if(isCloud){
+    showSync('Menyimpan transaksi ke Google Sheets...');
+    cloudApi('addTransaction',{data:{
+      id:trx.id, tanggal:trx.tgl, jam:trx.jam,
+      driver:trx.drv, did:trx.did, uid:trx.uid, plat:trx.plat,
+      jenis:trx.jenis, tipe:trx.tipe, spbu:trx.spbu, bbm:trx.bbm,
+      liter:trx.L, km:trx.km, biaya:trx.biaya,
+      rute:trx.rut, ruteId:trx.rid, ruteFak:trx.fak,
+      createdAt:new Date().toISOString()
+    }}).then(function(){
+      return cloudApi('deleteRequest',{id:id});
+    }).then(function(){
+      hideSync(); ntf('Pengisian BBM tersimpan ke Google Sheets!');
+    }).catch(function(e){
+      hideSync(); ntf('Dicatat lokal. Gagal cloud: '+e.message,'wrn');
+    });
+  } else {
+    ntf('Pengisian BBM dicatat ke riwayat!');
+  }
+}
+
+/* ================================================================
+   HISTORY
+================================================================ */
+function rHis(){
+  const bln=document.getElementById('flt-bln').value;const dF=document.getElementById('flt-drv').value;const kF=document.getElementById('flt-ken').value;
+  let data=[...TRX];if(bln)data=data.filter(t=>t.tgl.startsWith(bln));if(dF!=='all')data=data.filter(t=>t.drv===dF);if(kF!=='all')data=data.filter(t=>t.plat===kF);data.sort((a,b)=>b.id-a.id);
+  const aids=new Set(getAnom().map(x=>String(x.tid)));
+  const tb=document.getElementById('his-tb');
+  if(!data.length){tb.innerHTML='<tr><td colspan="11" class="empty">Tidak ada data</td></tr>';}
+  else tb.innerHTML=data.map(t=>`<tr><td class="td-m">${t.tgl}</td><td class="td-m">${t.jam}</td><td class="td-n">${t.drv}</td><td class="td-m">${t.plat}</td><td style="font-size:10px">${t.spbu}</td><td>${t.bbm}</td><td class="td-g">${t.L}L</td><td class="td-m">${t.km?Number(t.km).toLocaleString('id-ID'):'-'}</td><td class="td-m">Rp ${t.biaya.toLocaleString('id-ID')}</td><td style="font-size:10px;color:var(--t2)">${t.rut.split(' ke ')[1]||t.rut}</td><td>${aids.has(String(t.id))?'<span class="b- b-CURI">ALERT</span>':'<span class="b- b-g">OK</span>'}</td></tr>`).join('');
+  const tL=data.reduce((a,b)=>a+b.L,0);document.getElementById('h-cnt').textContent=data.length+' transaksi';document.getElementById('h-tot').textContent=tL.toLocaleString('id-ID')+' L';
+}
+
+/* ================================================================
+   LAPORAN
+================================================================ */
+function rLap(){
+  const tL=TRX.reduce((a,b)=>a+b.L,0),tB=TRX.reduce((a,b)=>a+b.biaya,0);
+  document.getElementById('lp-L').textContent=tL.toLocaleString('id-ID')+' L';document.getElementById('lp-trx').textContent=TRX.length+' transaksi';document.getElementById('lp-B').textContent='Rp '+tB.toLocaleString('id-ID');document.getElementById('lp-avg').textContent=Math.round(tL/18)+' L';
+  const byD={};TRX.forEach(t=>{if(!byD[t.drv])byD[t.drv]={drv:t.drv,plat:t.plat,tipe:t.tipe,L:0,biaya:0,n:0};byD[t.drv].L+=t.L;byD[t.drv].biaya+=t.biaya;byD[t.drv].n++;});
+  const ranked=Object.values(byD).sort((a,b)=>b.L-a.L);const tb=document.getElementById('rank-tb');
+  if(!ranked.length){tb.innerHTML='<tr><td colspan="8" class="empty">Belum ada data</td></tr>';return;}
+  tb.innerHTML=ranked.map((r,i)=>`<tr><td class="td-m" style="font-size:13px;font-weight:700;color:${i===0?'var(--a)':i===1?'#94a3b8':i===2?'#cd7c3a':'var(--t3)'}">${i+1}</td><td class="td-n">${r.drv}</td><td class="td-m">${r.plat}</td><td><span class="b- ${r.tipe==='Trailer'?'b-g':r.tipe==='Tronton'?'b-a':'b-b'}">${r.tipe}</span></td><td class="td-g">${r.L.toLocaleString('id-ID')} L</td><td class="td-m">Rp ${r.biaya.toLocaleString('id-ID')}</td><td class="td-m">${r.n}x</td><td style="min-width:90px"><div style="font-family:var(--m);font-size:9px;color:var(--t3)">${(r.L/tL*100).toFixed(1)}%</div><div class="prg"><div class="prg-f" style="width:${r.L/tL*100}%;background:var(--b)"></div></div></td></tr>`).join('');
+}
+function rLapC(){
+  const C=(id,type,data,opts)=>{const el=document.getElementById(id);if(el._c)el._c.destroy();el._c=new Chart(el,{type,...data,options:{...opts,responsive:true,maintainAspectRatio:false}});};
+  const byP={};TRX.forEach(t=>{byP[t.plat]=(byP[t.plat]||0)+t.L;});const s=Object.entries(byP).sort((a,b)=>b[1]-a[1]);
+  const cols=['#00e5b8','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#34d399','#f97316','#60a5fa','#f472b6','#4ade80','#facc15','#38bdf8','#818cf8','#fb7185','#a3e635','#22d3ee','#e879f9','#fb923c'];
+  if(s.length)C('cPie','doughnut',{data:{labels:s.map(x=>x[0]),datasets:[{data:s.map(x=>x[1]),backgroundColor:cols.slice(0,s.length),borderWidth:0}]}},{plugins:{legend:{position:'right',labels:{color:'#94a3b8',font:{size:9},boxWidth:9,padding:6}}}});
+  const mo={};TRX.forEach(t=>{const m=t.tgl.slice(0,7);mo[m]=(mo[m]||0)+t.L;});const mk=Object.keys(mo).sort();
+  if(mk.length)C('cTrd','bar',{data:{labels:mk,datasets:[{data:mk.map(k=>mo[k]),backgroundColor:'rgba(59,130,246,.65)',borderRadius:3}]}},{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#475569',font:{size:9}}},y:{ticks:{color:'#475569',font:{size:9}},grid:{color:'#1c2940'}}}});
+}
+
+/* ================================================================
+   REKOMENDASI
+================================================================ */
+function rRek(){
+  const aktif=ARM.filter(a=>a.stat==='Aktif'&&!a.drv.startsWith('('));
+  const aktifR=RUT.filter(r=>r.stat==='Aktif');
+  const div=document.getElementById('rek-list');
+  div.innerHTML=aktif.map(a=>{
+    const tx=TRX.filter(t=>t.did===a.id&&t.km>0).sort((x,y)=>x.tgl.localeCompare(y.tgl));let aL=null,tK=0,tL=0;
+    for(let i=1;i<tx.length;i++){const k=tx[i].km-tx[i-1].km;if(k>0){tK+=k;tL+=tx[i-1].L;}}if(tK>0)aL=tL/tK;
+    return `<div class="rc"><div class="rc-h">
+      <div class="rc-n">${a.uid} — ${a.drv} <span style="font-family:var(--m);font-size:9px;color:var(--t3)">${a.plat} | ${a.jenis}</span></div>
+      <div style="display:flex;gap:5px;align-items:center">
+        <span class="b- ${a.tipe==='Trailer'?'b-g':a.tipe==='Tronton'?'b-a':'b-b'}">${a.tipe}</span>
+        <span class="tag tag-b">${a.tank}L Tank</span>
+        ${aL?`<span class="tag tag-a">${aL.toFixed(3)} L/km aktual</span>`:'<span class="tag tag-r">Data kurang</span>'}
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(${Math.min(aktifR.length,4)},1fr);gap:6px">${aktifR.slice(0,4).map(r=>{const{kmPP,need,rec}=calcReko(a,r);const ok=rec<=a.tank;return `<div style="background:var(--s4);border-radius:4px;padding:7px;border-left:2px solid ${ok?'var(--g)':'var(--r)'}"><div style="font-family:var(--m);font-size:9px;font-weight:700;color:var(--t1);margin-bottom:2px">${r.tujuan}</div><div style="font-family:var(--m);font-size:8px;color:var(--t3)">${kmPP}km PP</div><div style="font-family:var(--m);font-size:13px;font-weight:700;color:${ok?'var(--g)':'var(--r)'}">${rec}L</div><div style="font-family:var(--m);font-size:8px;color:var(--t3)">${Math.round(rec/a.tank*100)}% tangki${r.mtn>0?' • '+r.mtn+'T':''}</div></div>`;}).join('')}</div>
+    ${aktifR.length>4?`<div style="display:grid;grid-template-columns:repeat(${aktifR.length-4},1fr);gap:6px;margin-top:6px">${aktifR.slice(4).map(r=>{const{kmPP,need,rec}=calcReko(a,r);const ok=rec<=a.tank;return `<div style="background:var(--s4);border-radius:4px;padding:7px;border-left:2px solid ${ok?'var(--g)':'var(--r)'}"><div style="font-family:var(--m);font-size:9px;font-weight:700;color:var(--t1);margin-bottom:2px">${r.tujuan}</div><div style="font-family:var(--m);font-size:8px;color:var(--t3)">${kmPP}km PP</div><div style="font-family:var(--m);font-size:13px;font-weight:700;color:${ok?'var(--g)':'var(--r)'}">${rec}L</div><div style="font-family:var(--m);font-size:8px;color:var(--t3)">${Math.round(rec/a.tank*100)}% tangki${r.mtn>0?' • '+r.mtn+'T':''}</div></div>`;}).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+  // Matrix
+  const mx=document.getElementById('rek-mx');
+  let h=`<thead><tr><th>Unit / Driver</th><th>Tipe</th>`;
+  aktifR.forEach(r=>h+=`<th style="min-width:80px">${r.tujuan}<br><span style="font-weight:400;color:var(--t3)">${r.km*2}km</span></th>`);h+=`</tr></thead><tbody>`;
+  aktif.forEach(a=>{h+=`<tr><td class="td-n">${a.uid} ${a.drv}</td><td><span class="b- ${a.tipe==='Trailer'?'b-g':a.tipe==='Tronton'?'b-a':'b-b'}">${a.tipe}</span></td>`;aktifR.forEach(r=>{const{rec}=calcReko(a,r);const ok=rec<=a.tank;h+=`<td class="td-m" style="color:${ok?'var(--g)':'var(--r)'};font-weight:700">${rec}L</td>`;});h+=`</tr>`;});h+=`</tbody>`;mx.innerHTML=h;
+}
+
+/* ================================================================
+   EFISIENSI
+================================================================ */
+function rEff(){
+  const ef=getEff();
+  document.getElementById('ef-ok').textContent=ef.filter(e=>e.pct===null||e.pct<=0).length;
+  document.getElementById('ef-wn').textContent=ef.filter(e=>e.pct!==null&&e.pct>0&&e.pct<=BTS.boros).length;
+  document.getElementById('ef-br').textContent=ef.filter(e=>e.pct!==null&&e.pct>BTS.boros).length;
+  const tb=document.getElementById('ef-tb');
+  tb.innerHTML=ef.map(({a,std,aL,pct})=>{
+    const lT=aL?aL.toFixed(3):'Data kurang';const pT=pct!==null?(pct>0?'+':'')+pct.toFixed(1)+'%':'--';
+    let st,sc;if(pct===null){st='DATA KURANG';sc='b-d';}else if(pct<=-5){st='EFISIEN';sc='b-g';}else if(pct<=0){st='NORMAL';sc='b-b';}else if(pct<=BTS.boros){st='PERHATIAN';sc='b-a';}else{st='BOROS';sc='b-r';}
+    const bc=pct===null?'var(--t4)':pct<=0?'var(--g)':pct<=BTS.boros?'var(--a)':'var(--r)';
+    return `<tr><td class="td-m" style="color:var(--g);font-weight:700">${a.uid}</td><td class="td-n">${a.drv}</td><td class="td-m">${a.plat}</td><td><span class="b- ${a.tipe==='Trailer'?'b-g':a.tipe==='Tronton'?'b-a':'b-b'}">${a.tipe}</span></td><td class="td-m">${std.toFixed(3)}</td><td><div class="td-m">${lT}</div><div class="eff-bar"><div class="eff-f" style="width:${aL?Math.min(aL/std*50,100):0}%;background:${bc}"></div></div></td><td class="td-m" style="color:${pct!==null&&pct>0?'var(--r)':pct!==null&&pct<=0?'var(--g)':'var(--t3)'};font-weight:700">${pT}</td><td><span class="b- ${sc}">${st}</span></td></tr>`;
+  }).join('');
+}
+function rEffC(){
+  const ef=getEff().filter(e=>e.aL!==null);if(!ef.length)return;
+  const el=document.getElementById('cEff');if(el._c)el._c.destroy();
+  el._c=new Chart(el,{type:'bar',data:{labels:ef.map(e=>e.a.plat),datasets:[{label:'Standar',data:ef.map(e=>e.std),backgroundColor:'rgba(59,130,246,.5)',borderRadius:2},{label:'Aktual',data:ef.map(e=>parseFloat(e.aL.toFixed(3))),backgroundColor:ef.map(e=>e.pct>BTS.boros?'rgba(239,68,68,.8)':e.pct>0?'rgba(245,158,11,.8)':'rgba(0,229,184,.8)'),borderRadius:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#94a3b8',font:{size:10}}}},scales:{x:{ticks:{color:'#475569',font:{size:8}}},y:{ticks:{color:'#475569',font:{size:8}},grid:{color:'#1c2940'}}}}});
+}
+
+/* ================================================================
+   JADWAL
+================================================================ */
+function rJdw(){
+  const sc=getSched();
+  document.getElementById('jd-now').textContent=sc.filter(s=>s.hr<1).length;
+  document.getElementById('jd-2d').textContent=sc.filter(s=>s.hr>=1&&s.hr<=2).length;
+  document.getElementById('jd-ok').textContent=sc.filter(s=>s.hr>2).length;
+  const urg=sc.filter(s=>s.hr<=2);const ud=document.getElementById('jd-urg');
+  if(!urg.length){ud.innerHTML='<div class="empty">Semua armada stok BBM masih aman.</div>';}
+  else ud.innerHTML=urg.map(s=>{const now=s.hr<1;return `<div class="scc"><div class="scc-ic" style="background:${now?'var(--rt)':'var(--at)'}"><span style="color:${now?'var(--r)':'var(--a)'};font-size:13px">${now?'!!':'!'}</span></div><div class="scc-b"><div class="scc-n">${s.a.uid} — ${s.a.drv} (${s.a.plat})</div><div class="scc-s">Sisa est.: ${Math.round(s.sisa)}L | Pakai: ${s.pd.toFixed(0)}L/hari</div></div><span class="scc-bdg" style="color:${now?'var(--r)':'var(--a)'}">${now?'HARI INI':s.hr.toFixed(1)+' hr lagi'}</span></div>`;}).join('');
+  const tb=document.getElementById('jd-tb');
+  tb.innerHTML=sc.map(s=>{const sc2=s.hr<1?'b-CURI':s.hr<=2?'b-a':s.hr<=5?'b-a b-d':'b-g';const st=s.hr<1?'SEGERA ISI':s.hr<=2?'RENCANAKAN':s.hr<=5?'PANTAU':'AMAN';const nd=s.hr<999?new Date(Date.now()+s.hr*86400000).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'2-digit'}):'-';return `<tr><td class="td-m" style="color:var(--g);font-weight:700">${s.a.uid}</td><td class="td-n">${s.a.drv}</td><td class="td-g">${Math.round(s.sisa)}L</td><td class="td-m">${s.pd.toFixed(0)}L/hr</td><td class="td-m" style="color:${s.hr<1?'var(--r)':s.hr<=2?'var(--a)':'var(--t2)'}">${s.hr<1?'<1 hr':s.hr.toFixed(1)+' hr'}</td><td class="td-m">${nd}</td><td><span class="b- ${sc2}">${st}</span></td></tr>`;}).join('');
+}
+
+/* ================================================================
+   ANOMALI
+================================================================ */
+function rAnm(){
+  const an=getAnom();const flt=(document.getElementById('an-flt')||{}).value||'all';const fl=flt==='all'?an:an.filter(a=>a.jenis===flt);
+  document.getElementById('an-tot').textContent=an.length;document.getElementById('an-curi').textContent=an.filter(a=>a.jenis==='PENCURIAN').length;document.getElementById('an-kon').textContent=an.filter(a=>a.jenis==='KONSUMSI').length;document.getElementById('an-frq').textContent=an.filter(a=>a.jenis==='FREKUENSI').length;document.getElementById('an-dat').textContent=an.filter(a=>a.jenis==='DATA').length;document.getElementById('bdg-a').textContent=an.length;
+  const jL={PENCURIAN:'POTENSI PENCURIAN',KONSUMSI:'KONSUMSI TIDAK WAJAR',FREKUENSI:'ISI TERLALU SERING',DATA:'DATA TIDAK LENGKAP'};
+  const div=document.getElementById('an-list');
+  if(!fl.length){div.innerHTML='<div class="empty">Tidak ada anomali untuk kategori ini.</div>';return;}
+  div.innerHTML=fl.map(a=>`<div class="ac ${a.sv}"><div class="ac-ic ${a.sv}">${a.sv==='r'?'!':'~'}</div><div class="ac-bd"><div class="ac-t ${a.sv}">${jL[a.jenis]}</div><div style="font-size:11px;font-weight:700;color:var(--t1);margin:2px 0">${a.ttl}</div><div class="ac-s">${a.dtl}</div><div class="ac-tg"><span class="b- ${a.sv==='r'?'b-r':a.sv==='a'?'b-a':'b-p'}">${jL[a.jenis]}</span><span class="b- b-b">${a.tgl} ${a.jam}</span><span class="b- b-d">${a.spbu}</span></div></div><div style="text-align:right;flex-shrink:0"><div style="font-size:12px;font-weight:700;color:var(--t1)">${a.drv}</div><div style="font-family:var(--m);font-size:9px;color:var(--t3)">${a.uid} ${a.plat}</div></div></div>`).join('');
+}
+
+/* ================================================================
+   ARMADA
+================================================================ */
+function rArm(){
+  const tpC={Trailer:'b-g',Tronton:'b-a',Truck:'b-b'};const tb=document.getElementById('arm-tb');
+  tb.innerHTML=ARM.map(a=>{const tL=TRX.filter(t=>t.did===a.id).reduce((s,t)=>s+t.L,0);const sc=a.stat==='Aktif'?'b-g':a.stat==='Servis'?'b-p':'b-r';return `<tr><td class="td-m" style="color:var(--g);font-weight:700">${a.uid}</td><td class="td-n">${a.drv}</td><td class="td-m">${a.plat}</td><td style="color:var(--t2)">${a.jenis}</td><td><span class="b- ${tpC[a.tipe]||'b-d'}">${a.tipe}</span></td><td class="td-m">${a.tank}L</td><td><span class="chip">${a.bbm}</span></td><td class="td-g">${tL.toLocaleString('id-ID')}</td><td><span class="b- ${sc}">${a.stat}</span></td><td><button class="btn btn-s btn-sm" onclick="openArm(${a.id})">Edit</button></td></tr>`;}).join('');
+  document.getElementById('arm-chip').textContent=ARM.length+' Unit';
+}
+function openArm(id){const a=ARM.find(x=>x.id===id)||{};document.getElementById('ma-id').value=id;document.getElementById('ma-drv').value=a.drv&&!a.drv.startsWith('(')?a.drv:'';document.getElementById('ma-plat').value=a.plat&&a.plat!=='-'?a.plat:'';document.getElementById('ma-jenis').value=a.jenis||'';document.getElementById('ma-tipe').value=a.tipe||'Truck';document.getElementById('ma-tank').value=a.tank||'';document.getElementById('ma-bbm').value=a.bbm||'Solar';document.getElementById('ma-stat').value=a.stat||'Aktif';document.getElementById('mo-arm').classList.add('on');}
+function saveArm(){
+  const id=parseInt(document.getElementById('ma-id').value);
+  const o={drv:document.getElementById('ma-drv').value.trim(),plat:document.getElementById('ma-plat').value.trim(),jenis:document.getElementById('ma-jenis').value.trim(),tipe:document.getElementById('ma-tipe').value,tank:parseInt(document.getElementById('ma-tank').value)||100,bbm:document.getElementById('ma-bbm').value,stat:document.getElementById('ma-stat').value};
+  if(!o.drv||!o.plat){ntf('Driver dan plat wajib!','err');return;}
+  const idx=ARM.findIndex(x=>x.id===id);
+  if(idx>=0){Object.assign(ARM[idx],o);}else{ARM.push({id:Math.max(...ARM.map(a=>a.id))+1,uid:'NEW'+Date.now(),...o});}
+  closeMo('mo-arm');rArm();rSetArm();initF();ntf('Data armada disimpan!');
+}
+
+/* ================================================================
+   RUTE
+================================================================ */
+function rRut(){
+  const mc={Datar:'tag-g',Berbukit:'tag-a','Tanjakan Sedang':'tag-a','Tanjakan Berat':'tag-r'};
+  document.getElementById('rut-list').innerHTML=RUT.map((r,i)=>`<div class="rc"><div class="rc-h"><div class="rc-n">${r.nm}${r.mtn>0?` <span class="tag tag-r">Muatan ${r.mtn}T</span>`:''}</div><div style="display:flex;gap:5px;align-items:center;flex-shrink:0"><span class="tag ${mc[r.med]||'tag-a'}">${r.med}</span><span class="b- ${r.stat==='Aktif'?'b-g':'b-r'}">${r.stat}</span><button class="btn btn-s btn-sm" onclick="openRut(${i})">Edit</button><button class="btn btn-r btn-sm" onclick="delRut(${i})">Hapus</button></div></div><div class="rc-g"><div class="rc-i"><div class="rc-il">Jarak 1 Jalan</div><div class="rc-iv">${r.km} km</div></div><div class="rc-i"><div class="rc-il">Jarak PP (${r.ret} ret)</div><div class="rc-iv">${r.km*2*r.ret} km</div></div><div class="rc-i"><div class="rc-il">Faktor Konsumsi</div><div class="rc-iv">×${r.fak.toFixed(2)}</div></div><div class="rc-i"><div class="rc-il">Waktu PP</div><div class="rc-iv">${r.wkt} jam</div></div><div class="rc-i"><div class="rc-il">Asal</div><div class="rc-iv" style="font-size:10px">${r.dari}</div></div><div class="rc-i"><div class="rc-il">Tujuan</div><div class="rc-iv" style="font-size:10px">${r.tujuan}</div></div></div>${r.ket?`<div style="font-family:var(--m);font-size:9px;color:var(--t3);margin-top:6px;padding-top:7px;border-top:1px solid var(--bor)">${r.ket}</div>`:''}</div>`).join('');
+  // Matrix
+  const aktifA=ARM.filter(a=>a.stat==='Aktif'&&!a.drv.startsWith('(')).slice(0,10);const aktifR=RUT.filter(r=>r.stat==='Aktif');const mx=document.getElementById('rut-mx');
+  let h=`<thead><tr><th>Kendaraan</th><th>Tipe</th>`;aktifR.forEach(r=>h+=`<th style="min-width:75px">${r.tujuan}<br><span style="font-weight:400;color:var(--t3)">${r.km*2*r.ret}km</span></th>`);h+=`</tr></thead><tbody>`;
+  aktifA.forEach(a=>{h+=`<tr><td class="td-n">${a.uid} ${a.drv}</td><td><span class="b- ${a.tipe==='Trailer'?'b-g':a.tipe==='Tronton'?'b-a':'b-b'}">${a.tipe}</span></td>`;aktifR.forEach(r=>{const{rec}=calcReko(a,r);const ok=rec<=a.tank;h+=`<td style="font-family:var(--m);font-size:10px;font-weight:700;color:${ok?'var(--g)':'var(--r)'}">${rec}L</td>`;});h+=`</tr>`;});h+=`</tbody>`;mx.innerHTML=h;
+}
+function openRut(idx){
+  document.getElementById('mr-idx').value=idx;
+  if(idx>=0&&RUT[idx]){const r=RUT[idx];document.getElementById('mr-nama').value=r.nm;document.getElementById('mr-km').value=r.km;document.getElementById('mr-ret').value=r.ret||1;document.getElementById('mr-wkt').value=r.wkt;document.getElementById('mr-medan').value=r.med;document.getElementById('mr-fak').value=r.fak;document.getElementById('mr-mtn').value=r.mtn||0;document.getElementById('mr-dari').value=r.dari;document.getElementById('mr-tujuan').value=r.tujuan;document.getElementById('mr-stat').value=r.stat;document.getElementById('mr-ket').value=r.ket||'';document.querySelectorAll('#ts-wr .ts-o').forEach(x=>{x.classList.remove('on');if(x.textContent===r.med)x.classList.add('on');});}
+  else{['mr-nama','mr-km','mr-dari','mr-tujuan','mr-ket'].forEach(i=>document.getElementById(i).value='');document.getElementById('mr-ret').value='1';document.getElementById('mr-fak').value='1.00';document.getElementById('mr-mtn').value='0';document.getElementById('mr-stat').value='Aktif';document.querySelectorAll('#ts-wr .ts-o').forEach((x,i)=>x.classList.toggle('on',i===0));document.getElementById('mr-medan').value='Datar';}
+  document.getElementById('mo-rut').classList.add('on');
+}
+function selT(el,val){document.querySelectorAll('#ts-wr .ts-o').forEach(x=>x.classList.remove('on'));el.classList.add('on');document.getElementById('mr-medan').value=val;const m={Datar:1.00,Berbukit:1.15,'Tanjakan Sedang':1.25,'Tanjakan Berat':1.40};document.getElementById('mr-fak').value=(m[val]||1).toFixed(2);}
+function saveRut(){
+  const idx=parseInt(document.getElementById('mr-idx').value);
+  const o={nm:document.getElementById('mr-nama').value.trim(),km:parseFloat(document.getElementById('mr-km').value)||0,ret:parseInt(document.getElementById('mr-ret').value)||1,wkt:parseFloat(document.getElementById('mr-wkt').value)||0,med:document.getElementById('mr-medan').value,fak:parseFloat(document.getElementById('mr-fak').value)||1,mtn:parseFloat(document.getElementById('mr-mtn').value)||0,dari:document.getElementById('mr-dari').value.trim(),tujuan:document.getElementById('mr-tujuan').value.trim(),stat:document.getElementById('mr-stat').value,ket:document.getElementById('mr-ket').value.trim()};
+  if(!o.nm||!o.km){ntf('Nama dan jarak wajib!','err');return;}
+  if(idx>=0)Object.assign(RUT[idx],o);else RUT.push({id:Math.max(...RUT.map(r=>r.id))+1,...o});
+  closeMo('mo-rut');rRut();initF();ntf('Rute disimpan!');
+}
+function delRut(idx){if(RUT.length<=1){ntf('Minimal 1 rute!','err');return;}if(!confirm('Hapus rute ini?'))return;RUT.splice(idx,1);rRut();initF();ntf('Rute dihapus.','wrn');}
+
+/* ================================================================
+   SETTINGS
+================================================================ */
+function rSet(){
+  const hg=document.getElementById('harga-grid');hg.innerHTML=Object.entries(HARGA).map(([j,h])=>`<div style="background:var(--s3);border:1px solid var(--bor);border-radius:5px;padding:10px"><div style="font-family:var(--m);font-size:8px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px">${j}</div><div style="display:flex;align-items:center;gap:4px"><span style="font-family:var(--m);font-size:9px;color:var(--t3)">Rp</span><input type="number" class="fi" id="h-${j}" value="${h}" style="font-family:var(--m);font-size:13px;font-weight:700;color:var(--g)"></div></div>`).join('');
+  document.getElementById('std-trl').value=STD.Trailer;document.getElementById('std-trt').value=STD.Tronton;document.getElementById('std-trk').value=STD.Truck;
+  document.getElementById('bts-boros').value=BTS.boros;document.getElementById('bts-alert').value=BTS.alert;document.getElementById('bts-iv').value=BTS.iv;document.getElementById('bts-js').value=BTS.js;document.getElementById('bts-je').value=BTS.je;
+  const sl=document.getElementById('spbu-list');sl.innerHTML=SPBUS.map((s,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px"><input type="text" class="fi" id="spbu-${i}" value="${s}" style="flex:1"><button class="btn btn-r btn-sm" onclick="delSPBU(${i})">Hapus</button></div>`).join('');
+  rSetArm();rTankB();
+}
+function saveHarga(){Object.keys(HARGA).forEach(j=>{const v=parseInt(document.getElementById('h-'+j)?.value);if(!isNaN(v)&&v>0)HARGA[j]=v;});ntf('Harga BBM disimpan!');}
+function saveStd(){STD.Trailer=parseFloat(document.getElementById('std-trl').value)||.35;STD.Tronton=parseFloat(document.getElementById('std-trt').value)||.33;STD.Truck=parseFloat(document.getElementById('std-trk').value)||.22;ntf('Standar konsumsi disimpan!');}
+function saveBts(){BTS.boros=parseInt(document.getElementById('bts-boros').value)||25;BTS.alert=parseInt(document.getElementById('bts-alert').value)||40;BTS.iv=parseInt(document.getElementById('bts-iv').value)||12;BTS.js=parseInt(document.getElementById('bts-js').value)||6;BTS.je=parseInt(document.getElementById('bts-je').value)||20;ntf('Parameter anomali disimpan!');}
+function addSPBU(){SPBUS.push('SPBU Baru');rSet();}
+function delSPBU(i){SPBUS.splice(i,1);rSet();}
+function saveSPBU(){SPBUS=SPBUS.map((_,i)=>document.getElementById('spbu-'+i)?.value||_);initF();ntf('SPBU disimpan!');}
+function saveTank(){rTankB();ntf('Tank BBM disimpan!');}
+function rTankB(){
+  const aC=parseInt(document.getElementById('tA-c')?.value)||5000,aS=parseInt(document.getElementById('tA-s')?.value)||3600;
+  const bC=parseInt(document.getElementById('tB-c')?.value)||2000,bS=parseInt(document.getElementById('tB-s')?.value)||800;
+  const pA=Math.min(100,Math.round(aS/aC*100)),pB=Math.min(100,Math.round(bS/bC*100));
+  const cl=p=>p>60?'var(--g)':p>30?'var(--a)':'var(--r)';
+  const tb=document.getElementById('tank-bars');if(!tb)return;
+  tb.innerHTML=`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-family:var(--m);font-size:9px;margin-bottom:3px"><span style="color:var(--t2)">Tank A</span><span style="color:${cl(pA)};font-weight:700">${aS.toLocaleString('id-ID')} / ${aC.toLocaleString('id-ID')} L (${pA}%)</span></div><div class="prg"><div class="prg-f" style="width:${pA}%;background:${cl(pA)}"></div></div></div><div><div style="display:flex;justify-content:space-between;font-family:var(--m);font-size:9px;margin-bottom:3px"><span style="color:var(--t2)">Tank B</span><span style="color:${cl(pB)};font-weight:700">${bS.toLocaleString('id-ID')} / ${bC.toLocaleString('id-ID')} L (${pB}%)</span></div><div class="prg"><div class="prg-f" style="width:${pB}%;background:${cl(pB)}"></div></div></div>`;
+}
+function rSetArm(){const sc={Aktif:'b-g','Non-aktif':'b-r',Servis:'b-p'};document.getElementById('set-arm').innerHTML=ARM.map(a=>`<tr><td class="td-n">${a.drv}</td><td class="td-m">${a.plat}</td><td class="td-m">${a.tank}L</td><td><span class="b- ${sc[a.stat]||'b-d'}">${a.stat}</span></td><td><button class="btn btn-s btn-sm" onclick="openArm(${a.id})">Edit</button></td></tr>`).join('');}
+function savePerush(){ntf('Pengaturan perusahaan disimpan!');}
+function closeMo(id){document.getElementById(id).classList.remove('on');}
+document.getElementById('mo-arm').addEventListener('click',function(e){if(e.target===this)closeMo('mo-arm');});
+document.getElementById('mo-rut').addEventListener('click',function(e){if(e.target===this)closeMo('mo-rut');});
+setInterval(()=>document.getElementById('clk').textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),1000);
+initF();rDb();setTimeout(rDbC,200);
+
+/* ================================================================
+   CLOUD API LAYER (added patch)
+================================================================ */
+let SCRIPT_URL = localStorage.getItem('erp_script_url') || '';
+let isCloud = false;
+let SHEETSurl = '';
+let cloudTRX = [], cloudREQ = [];
+
+async function cloudApi(action, data={}) {
+  if (!SCRIPT_URL) throw new Error('Belum terhubung');
+  const r = await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({action,...data})});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Server error');
+  return j.data;
+}
+
+async function connectCloud() {
+  const url = document.getElementById('cloud-url-in').value.trim();
+  if (!url || !url.includes('script.google.com')) {
+    ntf('URL tidak valid!','err'); return;
+  }
+  SCRIPT_URL = url;
+  showSync('Menghubungkan...');
+  try {
+    const d = await cloudApi('getAll');
+    localStorage.setItem('erp_script_url', url);
+    applyCloudData(d);
+    hideSync(); isCloud = true;
+    setCStat(true);
+    ntf('Terhubung ke Google Sheets!');
+    go('db');
+  } catch(e) {
+    hideSync(); SCRIPT_URL = '';
+    ntf('Gagal: ' + e.message, 'err');
+  }
+}
+
+function applyCloudData(d) {
+  // Normalize armada: cloud → short field names used throughout code
+  if (d.armada && d.armada.length > 0) {
+    ARM = d.armada.map(function(a) {
+      return {
+        id:   parseInt(a.id)||0,
+        uid:  String(a.uid||''),
+        drv:  String(a.driver||a.drv||''),
+        plat: String(a.plat||''),
+        jenis:String(a.jenis||''),
+        tipe: String(a.tipe||''),
+        tank: parseInt(a.tank)||100,
+        bbm:  String(a.bbm||'Solar'),
+        stat: String(a.status||a.stat||'Aktif')
+      };
+    });
+  }
+  // Normalize rute: cloud uses nama/muatan/status → nm/mtn/stat
+  if (d.rute && d.rute.length > 0) {
+    RUT = d.rute.map(function(r) {
+      return {
+        id:    parseInt(r.id)||0,
+        nm:    String(r.nama||r.nm||''),
+        km:    parseFloat(r.km)||0,
+        ret:   parseInt(r.ret)||1,
+        wkt:   parseFloat(r.wkt)||0,
+        med:   String(r.medan||r.med||'Datar'),
+        fak:   parseFloat(r.fak)||1,
+        mtn:   parseFloat(r.muatan||r.mtn)||0,
+        dari:  String(r.dari||''),
+        tujuan:String(r.tujuan||''),
+        ket:   String(r.ket||''),
+        stat:  String(r.status||r.stat||'Aktif')
+      };
+    });
+  }
+  // Normalize transaksi: cloud uses driver/tanggal/liter/rute → drv/tgl/L/rut
+  if (d.transactions) {
+    TRX = d.transactions.map(function(t) {
+      var L = parseFloat(t.liter||t.L)||0;
+      return {
+        id:   parseInt(t.id)||Date.now(),
+        tgl:  String(t.tanggal||t.tgl||''),
+        jam:  String(t.jam||''),
+        drv:  String(t.driver||t.drv||''),
+        did:  parseInt(t.did)||0,
+        uid:  String(t.uid||''),
+        plat: String(t.plat||''),
+        jenis:String(t.jenis||''),
+        tipe: String(t.tipe||''),
+        spbu: String(t.spbu||''),
+        bbm:  String(t.bbm||'Solar'),
+        L:    L,
+        liter:L,
+        km:   parseInt(t.km)||0,
+        biaya:parseFloat(t.biaya)||0,
+        rut:  String(t.rute||t.rut||''),
+        rid:  parseInt(t.ruteId||t.rid)||0,
+        fak:  parseFloat(t.ruteFak||t.fak)||1
+      };
+    });
+  }
+  // Normalize request: cloud uses driver/tanggal/liter/rute/status → drv/tgl/L/rut/stat
+  if (d.requests) {
+    REQ = d.requests.map(function(r) {
+      var L = parseFloat(r.liter||r.L)||0;
+      return {
+        id:   parseInt(r.id)||Date.now(),
+        tgl:  String(r.tanggal||r.tgl||''),
+        jam:  String(r.jam||''),
+        drv:  String(r.driver||r.drv||''),
+        did:  parseInt(r.did)||0,
+        uid:  String(r.uid||''),
+        plat: String(r.plat||''),
+        tipe: String(r.tipe||''),
+        spbu: String(r.spbu||''),
+        bbm:  String(r.bbm||'Solar'),
+        L:    L,
+        liter:L,
+        km:   parseInt(r.km)||0,
+        biaya:parseFloat(r.biaya)||0,
+        rut:  String(r.rute||r.rut||''),
+        rid:  parseInt(r.ruteId||r.rid)||0,
+        fak:  parseFloat(r.ruteFak||r.fak)||1,
+        note: String(r.catatan||r.note||''),
+        stat: String(r.status||r.stat||'PENDING')
+      };
+    });
+  }
+  // Settings
+  if (d.settings) {
+    var s = d.settings;
+    if (s.harga_Solar)    HARGA.Solar    = parseInt(s.harga_Solar);
+    if (s.harga_Dexlite)  HARGA.Dexlite  = parseInt(s.harga_Dexlite);
+    if (s.harga_Pertalite)HARGA.Pertalite= parseInt(s.harga_Pertalite);
+    if (s.harga_Pertamax) HARGA.Pertamax = parseInt(s.harga_Pertamax);
+    if (s.std_Trailer) STD.Trailer = parseFloat(s.std_Trailer);
+    if (s.std_Tronton) STD.Tronton = parseFloat(s.std_Tronton);
+    if (s.std_Truck)   STD.Truck   = parseFloat(s.std_Truck);
+    if (s.bts_boros)   BTS.boros   = parseInt(s.bts_boros);
+    if (s.bts_alert)   BTS.alert   = parseInt(s.bts_alert);
+    if (s.bts_iv)      BTS.iv      = parseInt(s.bts_iv);
+    if (s.bts_js)      BTS.js      = parseInt(s.bts_js);
+    if (s.bts_je)      BTS.je      = parseInt(s.bts_je);
+    if (s.spbus) SPBUS = s.spbus.split('|');
+    if (s.company) {
+      var co = document.getElementById('sb-co');
+      if (co) co.textContent = s.company;
+    }
+    if (s.city) {
+      var cl = document.getElementById('sb-loc');
+      if (cl) cl.textContent = s.city;
+    }
+  }
+  if (d.sheetUrl) SHEETSurl = d.sheetUrl;
+  var lbl = document.getElementById('d-sync-lbl');
+  if (lbl) lbl.textContent = 'Cloud sync: ' + new Date().toLocaleTimeString('id-ID');
+  initF();
+}
+
+function setCStat(on) {
+  isCloud = on;
+  const btn = document.getElementById('cloud-btn');
+  if (!btn) return;
+  if (on) {
+    btn.style.background = 'rgba(0,212,168,.1)';
+    btn.style.color = 'var(--g)';
+    btn.style.border = '1px solid rgba(0,212,168,.3)';
+    btn.textContent = 'Cloud Terhubung';
+  } else {
+    btn.style.background = 'rgba(255,61,61,.1)';
+    btn.style.color = 'var(--r)';
+    btn.style.border = '1px solid rgba(255,61,61,.3)';
+    btn.textContent = 'Cloud Tidak Terhubung';
+  }
+}
+
+async function loadDataCloud() {
+  if (!SCRIPT_URL) { ntf('Belum terhubung ke cloud.','err'); return; }
+  showSync('Memuat data dari Google Sheets...');
+  try {
+    const d = await cloudApi('getAll');
+    applyCloudData(d);
+    hideSync(); (function(){
+    var cur = document.querySelector('.pg.on');
+    if (cur) go(cur.id.replace('pg-',''));
+  })(); ntf('Data diperbarui dari cloud!');
+  } catch(e) { hideSync(); ntf('Gagal: '+e.message,'err'); }
+}
+
+function disconnectCloudFn() {
+  if (!confirm('Putus koneksi cloud?')) return;
+  localStorage.removeItem('erp_script_url');
+  SCRIPT_URL = ''; isCloud = false; TRX = []; REQ = [];
+  setCStat(false); go('db'); ntf('Koneksi diputus.','wrn');
+}
+
+function showSync(msg) {
+  let sb = document.getElementById('sync-bar');
+  if (!sb) { sb = document.createElement('div'); sb.id='sync-bar'; sb.style.cssText='position:fixed;top:52px;left:50%;transform:translateX(-50%);background:var(--at);border:1px solid var(--ac);border-radius:4px;padding:5px 12px;font-family:var(--m);font-size:9px;color:var(--a);font-weight:700;z-index:700;'; document.body.appendChild(sb); }
+  sb.textContent = msg; sb.style.display='block';
+}
+function hideSync() { const sb=document.getElementById('sync-bar'); if(sb) sb.style.display='none'; }
+
+// Auto-connect on load
+window._origOnload = window.onload;
+window.addEventListener('load', async function(){
+  if (!SCRIPT_URL) { setCStat(false); return; }
+  showSync('Menghubungkan ke cloud...');
+  try {
+    const d = await cloudApi('getAll');
+    applyCloudData(d); isCloud = true; setCStat(true);
+    hideSync(); go('db');
+  } catch(e) {
+    hideSync(); SCRIPT_URL = ''; localStorage.removeItem('erp_script_url');
+    setCStat(false); ntf('Cloud gagal dihubungkan. Mode lokal.','wrn');
+  }
+});
+</script>
+
+<!-- MODAL PASSWORD PIMPINAN -->
+<div id="mo-pwd" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;align-items:center;justify-content:center;">
+  <div style="background:#0c1424;border:1px solid #2d4570;border-radius:12px;padding:28px;width:340px;max-width:92%;box-shadow:0 20px 60px rgba(0,0,0,.6);">
+    <div style="text-align:center;margin-bottom:20px;">
+      <div style="width:48px;height:48px;background:rgba(245,166,35,.12);border:1px solid rgba(245,166,35,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f5a623" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:700;color:#f5a623;text-transform:uppercase;letter-spacing:.1em;">Mode Pimpinan</div>
+      <div style="font-size:12px;color:#8aa4c8;margin-top:4px;">Masukkan password untuk melanjutkan</div>
+    </div>
+    <input type="password" id="pwd-input" placeholder="Password Pimpinan"
+      style="width:100%;background:#101c30;border:1px solid #2d4570;border-radius:6px;padding:10px 14px;color:#edf2fc;font-family:'IBM Plex Mono',monospace;font-size:13px;outline:none;text-align:center;letter-spacing:.1em;margin-bottom:8px;"
+      onkeydown="if(event.key==='Enter')checkPwd()">
+    <div id="pwd-err" style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:#f03e3e;text-align:center;height:16px;margin-bottom:10px;"></div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="closePwdModal()" style="flex:1;padding:9px;background:#101c30;border:1px solid #2d4570;border-radius:6px;color:#8aa4c8;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;">Batal</button>
+      <button onclick="checkPwd()" style="flex:1;padding:9px;background:#f5a623;border:none;border-radius:6px;color:#05080f;font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:800;cursor:pointer;">Masuk</button>
+    </div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #1e3050;font-size:10px;color:#4a6080;text-align:center;font-family:'IBM Plex Mono',monospace;">
+      Lupa password? Hubungi administrator sistem
+    </div>
+  </div>
+</div>
+</body>
+</html>
